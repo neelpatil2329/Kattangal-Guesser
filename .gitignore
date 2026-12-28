@@ -1,0 +1,7 @@
+PROJECT_CONTEXT.md
+SESSION_*.md
+.env*
+node_modules/
+*.pem
+*.key
+originals/

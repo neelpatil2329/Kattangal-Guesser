@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KattangalGuessr · Map practice</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script defer src="game.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><strong>◎ Kattangal<span>Guessr</span></strong><small>MAP PRACTICE</small></header>
+<main>
+<section>
+<div class="stats"><b id="round"></b><b id="total"></b></div>
+<div id="progress"></div>
+<div aria-live="polite">
+<h1 id="title">Find the target</h1>
+<p id="hint"></p>
+<div id="details"></div>
+</div>
+<button id="action" disabled>Confirm guess</button>
+</section>
+<div id="map">Loading map…</div>
+</main>
+<footer>Practice targets are sample coordinates around Kattangal. Photo rounds are still in development.</footer>
+</body></html>
