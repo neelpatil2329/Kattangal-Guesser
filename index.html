@@ -3,27 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KattangalGuessr · Map practice</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="style.css">
-<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script defer src="game.js"></script>
-<script defer src="app.js"></script>
+<title>KattangalGuessr</title>
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
-<header><strong>◎ Kattangal<span>Guessr</span></strong><small>MAP PRACTICE</small></header>
+<header>
+<svg width="38" height="42" viewBox="0 0 38 42" aria-hidden="true">
+<path fill="currentColor" fill-rule="evenodd" d="M19 41Q1 25 1 18a18 18 0 1 1 36 0Q37 25 19 41M19 5l-4 10-9 3 9 3 4 10 4-10 9-3-9-3Z"/>
+</svg>
+KATTANGAL · KERALA
+</header>
 <main>
-<section>
-<div class="stats"><b id="round"></b><b id="total"></b></div>
-<div id="progress"></div>
-<div aria-live="polite">
-<h1 id="title">Find the target</h1>
-<p id="hint"></p>
-<div id="details"></div>
-</div>
-<button id="action" disabled>Confirm guess</button>
-</section>
-<div id="map">Loading map…</div>
+<div class="mode">Map practice</div>
+<h1>Kattangal<span>Guessr</span></h1>
+<p>How well do you know Kattangal?</p>
+<nav>
+<a href="play.html">Start Game <span aria-hidden="true">→</span></a>
+<button id="help">How to Play</button>
+</nav>
 </main>
-<footer>Practice targets are sample coordinates around Kattangal. Photo rounds are still in development.</footer>
-</body></html>
+<footer>5 rounds <b>✦</b> 25,000 points <b>✦</b> No timer</footer>
+<dialog aria-labelledby="instructions">
+<h2 id="instructions">How to play</h2>
+<ol>
+<li>Memorize the orange dot. Look for roads and landmarks nearby.</li>
+<li>Choose <strong>Hide target</strong>. Tap the map to place your blue pin. Tap again to move it.</li>
+<li>Confirm your guess. A perfect hit earns 5,000 points. Every 250 metres halves your score.</li>
+</ol>
+<form method="dialog"><button>Got it</button></form>
+</dialog>
+<script>
+const instructions = document.querySelector('dialog')
+document.querySelector('#help').addEventListener('click', () => instructions.showModal())
+</script>
+</body>
+</html>

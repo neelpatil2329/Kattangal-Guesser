@@ -1,0 +1,41 @@
+*{box-sizing:border-box}
+body{
+  --green:#76ff88;
+  margin:0;min-height:100vh;min-height:100svh;padding:6vh 8vw;
+  display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(90deg,#010e12ab,transparent 75%),linear-gradient(0deg,#011015b3,transparent 35%),url(hills.png) center/cover #06191c;
+  color:white;font-family:system-ui,sans-serif
+}
+header,footer,.mode,nav,a{display:flex;align-items:center;gap:15px}
+header,.mode,footer{font:bold 13px monospace;letter-spacing:.14em;text-transform:uppercase}
+svg,b,h1 span,.mode{color:var(--green)}
+.mode:before{content:"";width:32px;height:2px;background:currentColor}
+main{padding:50px 0;animation:enter .6s ease-out}
+h1{font:1000 clamp(58px,8.8vw,150px)/.94 system-ui;letter-spacing:-.075em;margin:.18em 0}
+h1 span{display:block}
+p{font-size:clamp(17px,1.6vw,25px);color:#e5f2ed;margin:1.4em 0 1.8em}
+button,a{
+  border:1px solid #ffffff66;border-radius:14px;padding:0 30px;min-height:58px;
+  background:#06191caa;color:white;cursor:pointer;font:bold 17px system-ui;
+  transition:transform .2s,background .2s;text-decoration:none;justify-content:center
+}
+a,form button{background:var(--green);color:#042019;border-color:transparent;box-shadow:0 6px 30px #53ff7426}
+a span{font-size:26px}
+button:hover,a:hover{transform:translateY(-3px);background:white;color:#05221b}
+:focus-visible{outline:3px solid white;outline-offset:5px}
+footer{font-size:12px;letter-spacing:.08em;color:#d3e6e1}
+dialog{background:#0a2124;color:white;border:1px solid #42605c;border-radius:22px;padding:30px;width:min(92vw,440px)}
+dialog::backdrop{background:#010b10cc}
+h2{margin:0}
+ol{padding-left:22px;line-height:1.55}
+li{padding:6px}
+li::marker{color:var(--green);font-weight:bold}
+form button{width:100%}
+@keyframes enter{from{opacity:0;transform:translateY(16px)}}
+@media(max-width:700px){
+  body{padding:5vh 6vw;background-position:73% center;background-image:linear-gradient(0deg,#010e12fa,#010e1288 65%,#010e1244),url(hills.png)}
+  h1{font-size:16vw}
+  nav{align-items:stretch;flex-direction:column}
+  footer{font-size:clamp(9px,2.6vw,12px);gap:8px;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){main{animation:none}button,a{transition:none}}

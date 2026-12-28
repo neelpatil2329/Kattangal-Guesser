@@ -15,3 +15,4 @@ Open index.html in a browser with internet access for Leaflet and OpenStreetMap 
 ## Test
 
 Run `node practice.test.js` with Node.js. The test simulates five rounds and replay with a mock map. Check map loading and touch controls separately in a browser.
+The landing page uses an AI-generated Kerala-inspired illustration. Start Game opens play.html. How to Play uses a native HTML dialog.
