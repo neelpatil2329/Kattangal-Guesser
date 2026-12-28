@@ -1,9 +1,5 @@
 const ui = id => document.getElementById(id)
 const action = ui('action')
-const town = [[11.3187,75.9395],[11.319,75.941],[11.317,75.939],
-  [11.316,75.941],[11.321,75.94],[11.32,75.942],[11.318,75.943]]
-const campus = [[11.322,75.934],[11.321,75.932],[11.319,75.933],
-  [11.323,75.933],[11.322,75.936],[11.320,75.936],[11.321,75.930]]
 const pools = {Kattangal:town,Campus:campus,Mixed:[...town,...campus]}
 const format = n => n.toLocaleString('en-US')
 
@@ -194,5 +190,3 @@ function practice() {
   }
   restart()
 }
-
-

@@ -23,3 +23,22 @@ Run `node practice.test.js` and `node scores.test.js` in Node.js 24. These simul
 - GET /api/scores?mode=Campus-30 returns the top five anonymous totals. POST to that route with JSON such as `{"rounds":[500,600,700,800,900]}` submits a completed game. Keys combine Kattangal, Campus or Mixed with free or 30. The server validates five integer scores in the range 0–5000. It receives no player names or guessed coordinates. Scores are client-reported and can be manipulated.
 - Private Vercel Blob storage holds one top-five list per mode. Conditional writes retry when concurrent submissions change the same list. Browser personal bests remain separate.
 - Production was deployed directly to Vercel. GitHub pushes do not trigger deployments yet.
+
+## Private multiplayer
+
+[Play with friends](https://kattangal-guesser.vercel.app/battle.html). Create a room and share the six-character code. Two to six players get anonymous seats. Only the host can start. Use separate devices or separate browser sessions to test. Refresh the same tab to recover your seat. A disconnected seat remains reserved, including the host seat. If the host leaves before starting, create a new room.
+
+Each game draws five distinct sample targets from the combined area. Every player gets 10 seconds to study, 30 seconds to lock one pin and 8 seconds to review. Unconfirmed guesses get zero. The server computes Haversine distance and points from the pin and the stored target, ignoring client scores. The final ranking allows ties. Select R1 through R5 to inspect the pins. Room results are separate from the solo leaderboard.
+
+### How synchronization works
+
+- battle.js connects to /api/rooms using WebSockets. The client sends create or join with a random session token, then start or guess with the round index and pin coordinates. A join with the same token recovers an existing seat.
+- rooms.js derives the phase and round from a single server start timestamp. The browser countdown is approximate. The server checks the deadline when processing a pin. Other pins are withheld until review. Memory mode must reveal the answer in the study phase, so this is casual play.
+- api/rooms.js serializes changes within one process. Conditional Blob writes guard against concurrent changes from different instances. Updates broadcast directly to local sockets. Other instances refresh each active room about once per second, so plan for some latency and storage operations. Connections close at the final standings.
+- Private room records include hashed seat tokens and selected pins. No GPS access is requested. Rooms expire after 20 minutes in the lobby or 15 minutes from start. Active expired rooms are removed. Creating a room also checks a page of records for files untouched for over an hour. Cleanup is opportunistic and old records may remain until later games.
+
+### Local multiplayer
+
+Use Node.js 24 and run npm install, then npm test. Run node api/rooms.js without cloud credentials for a loopback WebSocket server with in-memory rooms. Open battle.html directly in two browsers with internet access for Leaflet. For a scripted two-client test run node smoke.rooms.js in a second terminal. This takes about 40 seconds. The optional WebSocket URL argument targets a deployed backend and creates a real temporary room.
+
+The hosted game requires Fluid Compute and a private Vercel Blob store with BLOB_READ_WRITE_TOKEN configured server-side. Include rooms.js, game.js, api/rooms.js, package.json and the client files in deployments. Keep credentials and personal notes out of deployment bundles.

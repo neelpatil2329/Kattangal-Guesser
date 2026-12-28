@@ -1,0 +1,50 @@
+const assert=require('node:assert/strict')
+const url=process.argv[2] || 'ws://127.0.0.1:8192'
+const connections=[]
+function connect(msg) {
+  const ws=new WebSocket(url)
+  connections.push(ws)
+  ws.onopen=()=>ws.send(JSON.stringify(msg))
+  ws.onerror=e=>{console.error(e.message);process.exit(1)}
+  ws.onmessage=e=>{
+    const data=JSON.parse(e.data)
+    if(data.error) throw Error(data.error)
+    ws.data=data
+  }
+  return ws
+}
+const wait=async test=>{
+  for(let i=0;i<700;i++){
+    if(test()) return
+    await new Promise(resolve=>setTimeout(resolve,100))
+  }
+  throw Error('Timeout '+connections.map(ws=>ws.data?.phase))
+}
+async function main(){
+  const a=connect({type:'create',token:crypto.randomUUID()})
+  await wait(()=>a.data)
+  console.log('Created room')
+  const join={type:'join',token:crypto.randomUUID(),code:a.data.code}
+  const b=connect(join)
+  await wait(()=>a.data.players.length===2 && b.data)
+  console.log('Two players joined')
+  a.send(JSON.stringify({type:'start'}))
+  await wait(()=>a.data.phase==='study' && b.data.phase==='study')
+  assert.deepEqual(a.data.target,b.data.target)
+  const [lat,lng]=a.data.target
+  console.log('Same study target')
+  await wait(()=>a.data.phase==='guess' && b.data.phase==='guess')
+  for(const [id,ws] of [a,b].entries()) ws.send(JSON.stringify({type:'guess',index:0,lat:lat+id*.001,lng}))
+  await wait(()=>[a,b].every(ws=>ws.data.players.every(p=>p.locked)))
+  console.log('Both guesses locked')
+  b.close()
+  const c=connect(join)
+  await wait(()=>c.data?.players[1].locked)
+  console.log('Seat restored')
+  await wait(()=>a.data.phase==='review' && c.data.phase==='review')
+  assert.deepEqual(a.data.players,c.data.players)
+  assert.equal(a.data.players[0].total,5000)
+  assert.ok(a.data.players[1].total<5000)
+  console.log('Scores verified',a.data.players.map(p=>p.total))
+}
+main().then(()=>process.exit(0)).catch(e=>{console.error(e);process.exit(1)})

@@ -1,3 +1,7 @@
+const town = [[11.3187,75.9395],[11.319,75.941],[11.317,75.939],
+  [11.316,75.941],[11.321,75.94],[11.32,75.942],[11.318,75.943]]
+const campus = [[11.322,75.934],[11.321,75.932],[11.319,75.933],
+  [11.323,75.933],[11.322,75.936],[11.320,75.936],[11.321,75.930]]
 // Points are [latitude, longitude] in degrees.
 function distanceMetres([lat1, lon1], [lat2, lon2]) {
   const rad = Math.PI / 180
@@ -21,4 +25,4 @@ function chooseFive(pool) {
   return shuffled.slice(0, 5)
 }
 
-if (typeof module !== 'undefined') module.exports = {distanceMetres, points, chooseFive}
+if (typeof module !== 'undefined') module.exports = {distanceMetres, points, chooseFive, town, campus}

@@ -51,3 +51,6 @@ form button{width:100%}
 }
 @media(prefers-reduced-motion:reduce){main{animation:none}button,a{transition:none}}
 
+a.battle{background:#102d2acc;border:1px solid var(--green);color:var(--green);box-shadow:none}
+nav{flex-wrap:wrap}
+dialog p{font-size:16px;margin:12px 0}
