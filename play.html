@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KattangalGuessr · Map practice</title>
+<title>KattangalGuessr · Practice</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -11,20 +11,38 @@
 <script defer src="app.js"></script>
 </head>
 <body>
-<header><a href="index.html" aria-label="Return home"><strong>◎ Kattangal<span>Guessr</span></strong></a><small>MAP PRACTICE</small></header>
+<header><a href="index.html">Kattangal<span>Guessr</span></a><button id="settings">Game modes</button></header>
 <main>
 <section>
 <div class="stats"><b id="round"></b><b id="total"></b></div>
 <div id="progress"></div>
+<div class="stats"><span id="mode"></span><strong id="clock"></strong></div>
 <div aria-live="polite">
-<h1 id="title">Find the target</h1>
+<h1 id="title">Loading…</h1>
 <p id="hint"></p>
 <div id="details"></div>
 </div>
+<div id="rows"></div>
 <button id="action" disabled>Confirm guess</button>
 </section>
+<div class="board">
 <div id="map">Loading map…</div>
+<button id="expand" aria-expanded="false">Expand map</button>
+</div>
 </main>
-<footer>Practice targets are sample coordinates around Kattangal. Photo rounds are still in development.</footer>
+<footer>Practice uses sample positions. Hosted games submit anonymous scores to the community board.</footer>
+<dialog id="options" aria-labelledby="optionsTitle">
+<h2 id="optionsTitle">Game modes</h2>
+<label>Area
+<select id="area"><option>Kattangal</option><option>Campus</option><option>Mixed</option></select>
+</label>
+<label><input id="timed" type="checkbox"> 30 seconds to place a pin</label>
+<h3>Personal bests</h3>
+<div id="best"></div><h3>Community top five</h3><div id="globalScores"></div>
+<p>Starting a new game clears your current rounds.</p>
+<button id="start">Start new game</button>
+<form method="dialog"><button>Back</button></form>
+</dialog>
 </body></html>
+
 

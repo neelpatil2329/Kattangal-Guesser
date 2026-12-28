@@ -1,0 +1,1 @@
+{"private":true,"dependencies":{"@vercel/blob":"3.0.1"},"scripts":{"test":"node practice.test.js && node scores.test.js"}}
