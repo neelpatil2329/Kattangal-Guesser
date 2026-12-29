@@ -55,3 +55,28 @@ test('real sockets share a lobby and reconnect to the correct seat',async t=>{
   c.send(join)
   assert.equal((await next(c)).me,1)
 })
+
+test('last of three locks advances every round and preserves the full review',()=>{
+  const room=game.create('a',0)
+  for(const key of ['b','c']) game.apply(room,key,{type:'join'},0)
+  game.apply(room,'a',{type:'start'},0)
+  let start=0
+  for(let index=0;index<5;index++){
+    const msg={type:'guess',index,lat:11.32,lng:75.935}
+    const last=start+12500
+    game.apply(room,'b',msg,start+10000)
+    game.apply(room,'a',msg,start+11000)
+    assert.equal(game.view(room,'a',last-1).phase,'guess')
+    game.apply(room,'c',msg,last)
+    for(const key of room.players){
+      const v=game.view(room,key,last)
+      assert.equal(v.phase,'review')
+      assert.equal(v.end,last+8000)
+      assert.equal(v.players[0].rounds.length,index+1)
+    }
+    assert.throws(()=>game.apply(room,'a',msg,last+1))
+    start=last+8000
+    assert.equal(game.view(room,'a',start-1).phase,'review')
+    assert.equal(game.view(room,'a',start).phase,index===4?'final':'study')
+  }
+})

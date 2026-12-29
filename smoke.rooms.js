@@ -34,9 +34,11 @@ async function main(){
   const [lat,lng]=a.data.target
   console.log('Same study target')
   await wait(()=>a.data.phase==='guess' && b.data.phase==='guess')
+  const timeout=a.data.end
   for(const [id,ws] of [a,b].entries()) ws.send(JSON.stringify({type:'guess',index:0,lat:lat+id*.001,lng}))
   await wait(()=>[a,b].every(ws=>ws.data.players.every(p=>p.locked)))
-  console.log('Both guesses locked')
+  assert.ok([a,b].every(ws=>ws.data.phase==='review' && ws.data.now<timeout))
+  console.log('Both guesses locked, early review verified')
   b.close()
   const c=connect(join)
   await wait(()=>c.data?.players[1].locked)

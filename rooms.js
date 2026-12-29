@@ -10,17 +10,19 @@ function seat(token) {
 function create(key,now) {
   return {expires:now+1200000,players:[key],start:null,guesses:[],targets:[]}
 }
-// Each round is 10 seconds of study, 30 of guessing and 8 of review.
+// Each round is 10 seconds of study, up to 30 of guessing and 8 of review.
 function stage(room,now) {
   if(now>=room.expires) throw Error('Room expired')
   if(room.start===null) return {phase:'lobby',index:0,end:room.expires}
-  const elapsed = now-room.start
-  const index = Math.floor(elapsed/48000)
-  if(index>=5) return {phase:'final',index:4,end:room.expires}
-  const offset = elapsed%48000
-  const [phase,duration] = offset<10000 ? ['study',10000] :
-    offset<40000 ? ['guess',40000] : ['review',48000]
-  return {phase,index,end:room.start+48000*index+duration}
+  let start=room.start
+  for(let index=0;index<room.targets.length;index++) {
+    const reveal=room.reveals?.[index] ?? start+40000
+    if(now<start+10000) return {phase:'study',index,end:start+10000}
+    if(now<reveal) return {phase:'guess',index,end:reveal}
+    if(now<reveal+8000) return {phase:'review',index,end:reveal+8000}
+    start=reveal+8000
+  }
+  return {phase:'final',index:room.targets.length-1,end:room.expires}
 }
 function apply(room,key,msg,now) {
   const {phase,index} = stage(room,now)
@@ -48,6 +50,10 @@ function apply(room,key,msg,now) {
   if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)
     throw Error('Invalid pin')
   room.guesses[index][id]=[lat,lng]
+  if(room.players.every((_,i)=>room.guesses[index][i])) {
+    room.reveals ??= {}
+    room.reveals[index]=now
+  }
   return true
 }
 function view(room,key,now) {
