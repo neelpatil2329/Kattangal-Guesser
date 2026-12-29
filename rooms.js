@@ -47,6 +47,14 @@ function apply(room,key,msg,now) {
     return true
   }
   if(id<0) throw Error('Unknown player')
+  if(msg.type==='react') {
+    if(!['study','guess','review'].includes(phase) || msg.index!==index) throw Error('Round closed')
+    if(!['👏','😂','🔥','😮','😭','🎯'].includes(msg.emoji)) throw Error('Invalid reaction')
+    room.reactions ??= {}
+    if(now-room.reactions[id]?.at<2000) throw Error('Reaction cooldown')
+    room.reactions[id]={emoji:msg.emoji,at:now,index}
+    return true
+  }
   if(phase==='lobby' && msg.type==='ready' && id>0) {
     room.profiles[id].ready=!room.profiles[id].ready
     return true
@@ -59,7 +67,7 @@ function apply(room,key,msg,now) {
   if(phase==='final' && msg.type==='rematch') {
     room.profiles[id].vote=!room.profiles[id].vote
     if(room.profiles.every(p=>p.vote)) {
-      Object.assign(room,{start:null,guesses:[],targets:[],reveals:{},expires:now+1200000})
+      Object.assign(room,{start:null,guesses:[],targets:[],reveals:{},reactions:{},expires:now+1200000})
       room.profiles.forEach(p=>{p.vote=false;p.ready=true})
     }
     return true

@@ -26,6 +26,26 @@ const initial = new URLSearchParams(location.search).get('room')
 const error = text => el('error').textContent=text
 let socket, state, map, layers, pin, deadline, retry=0, busy=false
 const send = msg => socket.send(JSON.stringify(msg))
+const reactions=el('reactions')
+const bursts=el('bursts')
+for(const button of reactions.children) {
+  button.onclick=()=>{
+    if(socket?.readyState!==1 || reactions.hidden) return
+    send({type:'react',emoji:button.textContent,index:state.index})
+    for(const b of reactions.children) b.disabled=true
+    setTimeout(()=>{for(const b of reactions.children) b.disabled=false},2100)
+  }
+}
+function burst(id,emoji,remaining) {
+  if(reactions.hidden) return
+  const player=state.players[id]
+  const bubble=node('div',player ? player.name+' ' : '')
+  bubble.append(node('b',emoji))
+  if(player) bubble.style.borderColor=colors[player.color]
+  while(bursts.children.length>=3) bursts.firstChild.remove()
+  bursts.append(bubble)
+  setTimeout(()=>bubble.remove(),remaining)
+}
 function connect(msg) {
   if(!window.L) return error('Map library unavailable. Reload to retry.')
   if(socket && socket.readyState<2) return
@@ -33,9 +53,11 @@ function connect(msg) {
   const endpoint = location.protocol==='file:' ? 'ws://127.0.0.1:8192' :
     (location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/rooms'
   socket=new WebSocket(endpoint)
-  socket.onopen=()=>send({...msg,token,profile:{...profile,name:el('nick').value.trim()}})
+  socket.onopen=()=>send({...msg,token,reactions:true,profile:{...profile,name:el('nick').value.trim()}})
   socket.onmessage=e=>{
     const data=JSON.parse(e.data)
+    if(data.type==='reaction') return burst(data.id,data.emoji,data.remaining)
+    if(data.type==='reactionFailed') return burst(null,'⚠️ Try again',2200)
     busy=false
     if(data.error) {
       if(state) el('duration').value=String(state.seconds)
@@ -204,6 +226,8 @@ function render(data) {
   if(!map) setup()
   el('copy').textContent='Copy '+data.code
   const {players,phase,index,me}=data
+  reactions.hidden=!['study','guess','review'].includes(phase)
+  if(reactions.hidden || (changed && phase==='study')) bursts.replaceChildren()
   el('game').classList.toggle('lobby',phase==='lobby')
   el('game').classList.toggle('final',phase==='final')
   el('invite').hidden=phase!=='lobby'

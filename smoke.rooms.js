@@ -4,10 +4,11 @@ const connections=[]
 function connect(msg) {
   const ws=new WebSocket(url)
   connections.push(ws)
-  ws.onopen=()=>ws.send(JSON.stringify(msg))
+  ws.onopen=()=>ws.send(JSON.stringify({...msg,reactions:true}))
   ws.onerror=e=>{console.error(e.message);process.exit(1)}
   ws.onmessage=e=>{
     const data=JSON.parse(e.data)
+    if(data.type==='reaction') { ws.reaction=data; return }
     if(data.error) throw Error(data.error)
     ws.data=data
   }
@@ -42,6 +43,11 @@ async function main(){
   console.log('Same study target')
   await wait(()=>a.data.phase==='guess' && b.data.phase==='guess')
   const timeout=a.data.end
+  a.send(JSON.stringify({type:'react',index:0,emoji:'🔥'}))
+  await wait(()=>b.reaction?.emoji==='🔥')
+  assert.equal(b.reaction.id,0)
+  assert.equal(b.data.end,timeout)
+  console.log('Reaction received during guessing')
   for(const [id,ws] of [a,b].entries()) ws.send(JSON.stringify({type:'guess',index:0,lat:lat+id*.001,lng}))
   await wait(()=>[a,b].every(ws=>ws.data.players.every(p=>p.locked)))
   assert.ok([a,b].every(ws=>ws.data.phase==='review' && ws.data.now<timeout))
@@ -51,6 +57,10 @@ async function main(){
   await wait(()=>c.data?.players[1].locked)
   console.log('Seat restored')
   await wait(()=>a.data.phase==='review' && c.data.phase==='review')
+  c.send(JSON.stringify({type:'react',index:0,emoji:'👏'}))
+  await wait(()=>a.reaction?.emoji==='👏')
+  assert.equal(a.reaction.id,1)
+  console.log('Reaction received during review')
   assert.deepEqual(a.data.players,c.data.players)
   assert.equal(a.data.players[0].total,5000)
   assert.ok(a.data.players[1].total<5000)

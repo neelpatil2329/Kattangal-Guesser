@@ -55,6 +55,14 @@ function publish(code,room) {
     if(ws.last!==signature) {
       ws.last=signature
       send(ws,{code,...state})
+    }
+    // Never let a reaction refresh the map, clock or pending guess.
+    if(!ws.supportsReactions) continue
+    ws.seen ??= {}
+    for(const [id,event] of Object.entries(room.reactions||{})) {
+      if(event.index!==state.index || state.now-event.at>=4000 || ws.seen[id]>=event.at) continue
+      ws.seen[id]=event.at
+      send(ws,{type:'reaction',id:Number(id),emoji:event.emoji,remaining:event.at+4000-state.now})
 
     }
   }
@@ -82,6 +90,7 @@ async function handle(ws,msg) {
       const changed=creating || game.apply(room,key,msg,Date.now())
       if(changed && !await write(code,room,saved?.etag)) continue
       if(creating) sweep().catch(()=>console.warn('Room cleanup deferred'))
+      if(joining) ws.supportsReactions=msg.reactions===true
       ws.key=key
       ws.code=code
       publish(code,room)
@@ -95,10 +104,18 @@ sockets.on('connection',ws=>{
   ws.on('error',()=>ws.terminate())
   ws.on('close',()=>clearTimeout(idle))
   ws.on('message',async data=>{
+    let msg
+    try { msg=JSON.parse(data) } catch { return send(ws,{error:'Invalid message'}) }
+    if(msg?.type==='react') {
+      if(!ws.code || Date.now()<(ws.nextReaction||0)) return
+      ws.nextReaction=Date.now()+2000
+      try { await handle(ws,msg) } catch { send(ws,{type:'reactionFailed'}) }
+      return
+    }
     if(ws.busy || Date.now()<(ws.next||0)) return send(ws,{error:'Wait a moment'})
     ws.busy=true
     ws.next=Date.now()+150
-    try {await handle(ws,JSON.parse(data))}
+    try {await handle(ws,msg)}
     catch(e) {
       const safe=/^(Room |Nickname taken|Invalid |Round closed|Game already|Only the host|Already |Waiting for|Unknown player|Try creating|Enter a six)/
       send(ws,{error:safe.test(e.message)?e.message:'Request failed. Try again.'})
