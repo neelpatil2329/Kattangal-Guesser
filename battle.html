@@ -14,7 +14,12 @@
 <div id="entry">
 <span>MAP MEMORY &nbsp; / &nbsp; 2–6 PLAYERS</span>
 <h1>Play with friends</h1>
-<p>Study the same spot for 10 seconds. Lock your pin within 30 seconds. Results appear once everyone locks in. Highest score after five rounds wins.</p>
+<p>Study the same spot for 10 seconds. Lock a pin each round. Highest score after five rounds wins.</p>
+<label for="nick">Nickname</label>
+<input id="nick" maxlength="16" placeholder="Random nickname" autocomplete="off">
+<div id="avatars" role="group" aria-label="Avatar"></div>
+<div id="colors" role="group" aria-label="Preferred pin colour"></div>
+<small>Shared colours are reassigned to keep pins distinct.</small>
 <button id="create">Create private room</button>
 <form id="join"><label for="code">Have a room code?</label>
 <div><input id="code" maxlength="6" placeholder="ABC123" autocomplete="off" required><button>Join room</button></div></form>
@@ -23,8 +28,14 @@
 <main id="game" hidden>
 <section>
 <div class="stats"><button id="copy">Copy code</button><span id="clock"></span></div>
-<h1 id="title"></h1>
+<progress id="timer" max="1" value="1" aria-label="Time left"></progress><h1 id="title"></h1>
 <p id="hint"></p>
+<div id="invite">
+<button id="link">Copy invite link</button>
+<label>Time to guess<select id="duration"><option>15</option><option selected>30</option><option>45</option><option>60</option></select> seconds</label>
+</div>
+<div id="podium"></div>
+<div id="accuracy"></div>
 <div id="players"></div>
 <div id="history"></div>
 <button id="action" disabled>Waiting</button>
@@ -34,5 +45,5 @@
 <button id="expand" aria-expanded="false">Expand map</button>
 </div>
 </main>
-<footer>Mixed practice · Sample locations around Kattangal and campus. Share the code only with friends. The server temporarily stores game pins, not your device location.</footer>
+<footer>Mixed practice · Sample locations around Kattangal and campus. Share the code only with friends. The server temporarily stores nicknames and game pins, not your device location.</footer>
 </body></html>

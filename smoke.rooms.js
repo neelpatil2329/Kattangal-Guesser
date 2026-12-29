@@ -21,13 +21,20 @@ const wait=async test=>{
   throw Error('Timeout '+connections.map(ws=>ws.data?.phase))
 }
 async function main(){
-  const a=connect({type:'create',token:crypto.randomUUID()})
+  const a=connect({type:'create',profile:{name:'Pine',color:3},token:crypto.randomUUID()})
   await wait(()=>a.data)
   console.log('Created room')
-  const join={type:'join',token:crypto.randomUUID(),code:a.data.code}
+  const join={type:'join',profile:{name:'River',color:3},token:crypto.randomUUID(),code:a.data.code}
   const b=connect(join)
   await wait(()=>a.data.players.length===2 && b.data)
-  console.log('Two players joined')
+  assert.equal(a.data.players[1].name,'River')
+  assert.notEqual(a.data.players[0].color,b.data.players[1].color)
+  await new Promise(resolve=>setTimeout(resolve,300))
+  a.send(JSON.stringify({type:'duration',seconds:15}))
+  b.send(JSON.stringify({type:'ready'}))
+  await wait(()=>[a,b].every(ws=>ws.data.seconds===15 && ws.data.players[1].ready))
+  console.log('Profiles, host timer and guest readiness verified')
+  await new Promise(resolve=>setTimeout(resolve,250))
   a.send(JSON.stringify({type:'start'}))
   await wait(()=>a.data.phase==='study' && b.data.phase==='study')
   assert.deepEqual(a.data.target,b.data.target)

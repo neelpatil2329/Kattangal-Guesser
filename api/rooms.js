@@ -11,7 +11,9 @@ async function read(code) {
   const {get} = await import('@vercel/blob')
   const file=await get(path(code),{access:'private',useCache:false})
   if(!file) return null
-  return {room:await new Response(file.stream).json(),etag:file.blob.etag}
+  const room=await new Response(file.stream).json()
+  game.upgrade(room)
+  return {room,etag:file.blob.etag}
 }
 async function write(code,room,etag) {
   if(local) {
@@ -53,7 +55,7 @@ function publish(code,room) {
     if(ws.last!==signature) {
       ws.last=signature
       send(ws,{code,...state})
-      if(state.phase==='final') ws.close(1000,'Game complete')
+
     }
   }
 }
@@ -76,7 +78,7 @@ async function handle(ws,msg) {
       const saved=await read(code)
       if(creating && saved) throw Error('Try creating again')
       if(!creating && !saved) throw Error('Room not found')
-      const room=creating ? game.create(key,Date.now()) : saved.room
+      const room=creating ? game.create(key,Date.now(),msg.profile) : saved.room
       const changed=creating || game.apply(room,key,msg,Date.now())
       if(changed && !await write(code,room,saved?.etag)) continue
       if(creating) sweep().catch(()=>console.warn('Room cleanup deferred'))
@@ -98,7 +100,7 @@ sockets.on('connection',ws=>{
     ws.next=Date.now()+150
     try {await handle(ws,JSON.parse(data))}
     catch(e) {
-      const safe=/^(Room |Invalid |Round closed|Game already|Only the host|Already |Waiting for|Unknown player|Try creating|Enter a six)/
+      const safe=/^(Room |Nickname taken|Invalid |Round closed|Game already|Only the host|Already |Waiting for|Unknown player|Try creating|Enter a six)/
       send(ws,{error:safe.test(e.message)?e.message:'Request failed. Try again.'})
     } finally {ws.busy=false}
   })

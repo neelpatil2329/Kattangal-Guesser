@@ -1,6 +1,25 @@
 const el = id => document.getElementById(id)
 const action = el('action')
 const colors = ['#2563eb','#c02677','#05854d','#7c3aed','#006880','#9f4a18']
+const faces=['🐯','🦚','🐘','🐸','🦊','🐼']
+const profile={avatar:0,color:0}
+function picker(id,field,labels) {
+  const buttons=labels.map((label,i)=>{
+    const button=document.createElement('button')
+    button.setAttribute('aria-label',label)
+    if(field==='color') button.style.background=colors[i]
+    else button.textContent=faces[i]
+    button.onclick=()=>{
+      profile[field]=i
+      buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)))
+    }
+    return button
+  })
+  el(id).replaceChildren(...buttons)
+  buttons[0].click()
+}
+picker('avatars','avatar',['Tiger','Peacock','Elephant','Frog','Fox','Panda'])
+picker('colors','color',['Blue','Pink','Green','Purple','Teal','Brown'])
 const token = sessionStorage.getItem('kg-seat') || crypto.randomUUID()
 sessionStorage.setItem('kg-seat',token)
 const initial = new URLSearchParams(location.search).get('room')
@@ -14,11 +33,12 @@ function connect(msg) {
   const endpoint = location.protocol==='file:' ? 'ws://127.0.0.1:8192' :
     (location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/rooms'
   socket=new WebSocket(endpoint)
-  socket.onopen=()=>send({...msg,token})
+  socket.onopen=()=>send({...msg,token,profile:{...profile,name:el('nick').value.trim()}})
   socket.onmessage=e=>{
     const data=JSON.parse(e.data)
     busy=false
     if(data.error) {
+      if(state) el('duration').value=String(state.seconds)
       error(data.error)
       if(!state) socket.close(1000)
       else updateAction()
@@ -26,13 +46,14 @@ function connect(msg) {
     }
     error('')
     retry=0
+    sessionStorage.setItem('kg-room',data.code)
     history.replaceState(null,'','?room='+data.code)
     render(data)
   }
   socket.onclose=e=>{
     busy=false
     if(e.code===1000 && !state) return
-    if(state?.phase==='final') return
+    if(state?.phase==='final' && e.code===4001) return error('Room expired. Create a new room to play again.')
     if(e.code===4001) return error('Room expired. Choose New room to play again.')
     action.disabled=true
     if(state && retry<6) {
@@ -53,6 +74,14 @@ el('copy').onclick=async()=>{
     setTimeout(()=>el('copy').textContent='Copy '+state.code,1300)
   } catch {error('Room code: '+state.code)}
 }
+el('link').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(location.href)
+    el('link').textContent='Link copied!'
+    setTimeout(()=>el('link').textContent='Copy invite link',1400)
+  }catch{error('Share this link: '+location.href)}
+}
+el('duration').onchange=()=>send({type:'duration',seconds:Number(el('duration').value)})
 function expand(on) {
   document.body.classList.toggle('expanded',on)
   el('expand').textContent=on?'Shrink map':'Expand map'
@@ -75,32 +104,49 @@ function setup() {
   map.on('click',e=>{
     if(state.phase!=='guess'||state.players[state.me].locked||busy||Date.now()>=deadline) return
     if(pin) pin.setLatLng(e.latlng)
-    else pin=dot(e.latlng,colors[state.me])
+    else pin=dot(e.latlng,colors[state.players[state.me].color])
     updateAction()
   })
 }
 function updateAction() {
   const self=state.players[state.me]
-  const lobby=state.phase==='lobby'
-  const final=state.phase==='final'
-  action.disabled=busy || !(final || (lobby && !state.me && state.players.length>1) ||
-    (state.phase==='guess' && pin && !self.locked && Date.now()<deadline))
-  action.textContent=busy?'Sending…':final?'Play another game':lobby?
-    (state.me?'Waiting for host':state.players.length<2?'Waiting for friends':'Start game'):
-    state.phase==='study'?'Study the orange dot':state.phase==='review'?'Round complete':
-    self.locked?'Guess locked':'Lock guess'
+  const ready=state.players.every(p=>p.ready)
+  let enabled=false, label=''
+  switch(state.phase){
+    case 'lobby':
+      enabled=state.me!==0 || (ready && state.players.length>1)
+      label=state.me ? (self.ready?'Cancel ready':'Ready up') :
+        state.players.length<2?'Waiting for friends':ready?'Start game':'Waiting for ready players'
+      break
+    case 'final':
+      enabled=true
+      label=(self.vote?'Cancel rematch':'Rematch')+' · '+state.players.filter(p=>p.vote).length+'/'+state.players.length
+      break
+    case 'guess':
+      enabled=pin && !self.locked && Date.now()<deadline
+      label=self.locked?'Guess locked':'Lock guess'
+      break
+    default: label=state.phase==='study'?'Study the orange dot':'Round complete'
+  }
+  action.disabled=busy || !enabled || socket.readyState!==1
+  action.textContent=busy?'Sending…':label
 }
 action.onclick=()=>{
-  if(state.phase==='final') return location.assign('battle.html')
   if(socket.readyState!==1 || action.disabled) return
   busy=true
   updateAction()
-  if(state.phase==='lobby') send({type:'start'})
+  if(state.phase==='lobby') send({type:state.me?'ready':'start'})
+  else if(state.phase==='final') send({type:'rematch'})
   else {
     const {lat,lng}=pin.getLatLng()
     send({type:'guess',index:state.index,lat,lng})
     expand(false)
   }
+}
+function node(tag,text) {
+  const element=document.createElement(tag)
+  element.textContent=text
+  return element
 }
 function standings(index) {
   const sorted=[...state.players].sort((a,b)=>b.total-a.total)
@@ -109,16 +155,33 @@ function standings(index) {
     row.className='player'
     const result=p.rounds[index]
     const detail=result ? (result.pin ? result.distance+' m · +'+result.score : 'Missed') :
-      state.phase==='guess' && p.locked ? 'Locked' : ''
-    const marker=document.createElement('em')
-    marker.style.background=colors[p.id]
-    const score=document.createElement('b')
-    score.textContent=p.total.toLocaleString('en-US')
-    row.append(marker,p.name+(p.id===state.me?' (you) ':' '),detail,score)
+      state.phase==='guess' ? (p.locked?'✓ Locked':'Choosing…') : ''
+    const marker=node('div',faces[p.avatar])
+    marker.className='face'
+    marker.style.setProperty('--pin',colors[p.color])
+    const name=node('strong',p.name+(p.id===state.me?' (you)':''))
+    const labels=[p.id===0?'HOST':'',detail,p.vote?'Rematch ✓':''].filter(Boolean)
+    if(labels.length) name.append(node('small',labels.join(' · ')))
+    const value=state.phase==='lobby' ? (p.ready?'✓ Ready':'Waiting') : p.total.toLocaleString('en-US')
+    row.append(marker,name,node('b',value))
     return row
   }))
 }
+function podium() {
+  const sorted=[...state.players].sort((a,b)=>b.total-a.total)
+  el('podium').replaceChildren(...sorted.slice(0,3).map(p=>{
+    const rank=sorted.findIndex(other=>other.total===p.total)+1
+    const col=document.createElement('div')
+    col.append(node('b',faces[p.avatar]),node('strong','#'+rank+' '+p.name),node('span',p.total.toLocaleString('en-US')))
+    return col
+  }))
+  const distances=state.players[state.me].rounds.filter(r=>r.pin).map(r=>r.distance)
+  el('accuracy').textContent=distances.length ?
+    'Your pins · '+distances.length+'/5   ·   Best '+Math.min(...distances)+' m   ·   Average '+Math.round(distances.reduce((a,b)=>a+b,0)/distances.length)+' m' : 'No pins locked this game'
+}
+let selectedRound=4
 function review(index) {
+  selectedRound=index
   layers.clearLayers()
   const target=state.targets?.[index]||state.target
   const bounds=[target]
@@ -126,8 +189,8 @@ function review(index) {
     const pos=p.rounds[index].pin
     if(!pos) return
     bounds.push(pos)
-    L.polyline([target,pos],{color:colors[p.id],dashArray:'5 6'}).addTo(layers)
-    dot(pos,colors[p.id])
+    L.polyline([target,pos],{color:colors[p.color],dashArray:'5 6'}).addTo(layers)
+    dot(pos,colors[p.color])
   })
   dot(target,'#f97316',7)
   map.fitBounds(bounds,{padding:[40,40],maxZoom:18,animate:false})
@@ -141,21 +204,33 @@ function render(data) {
   if(!map) setup()
   el('copy').textContent='Copy '+data.code
   const {players,phase,index,me}=data
-  standings(index)
+  el('game').classList.toggle('lobby',phase==='lobby')
+  el('game').classList.toggle('final',phase==='final')
+  el('invite').hidden=phase!=='lobby'
+  el('duration').disabled=me!==0
+  el('duration').value=String(data.seconds)
+
+  standings(phase==='final'?selectedRound:index)
   if(changed) {
     expand(false)
     layers.clearLayers()
     pin=null
+    el('history').replaceChildren()
+    el('podium').replaceChildren()
+    el('accuracy').textContent=''
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches) el('title').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1}],{duration:280})
     const titles={lobby:'Room '+data.code,study:'Study the spot',guess:'Place your pin',review:'Round '+(index+1)+' results'}
     const hints={lobby:'Share the code with friends. The first player is the host.',study:'Remember the roads around the orange dot.',guess:'Tap to move your pin. Lock it before time runs out.',review:'Orange marks the target. Colours match the players.'}
     el('title').textContent=titles[phase]||'Final scores'
     el('hint').textContent=hints[phase]||'Choose a round below to review the pins.'
     if(phase==='study') {
+      map.invalidateSize()
       map.setView(data.target,17,{animate:false})
       dot(data.target,'#f97316')
     }
     if(phase==='guess') map.fitBounds([[11.316,75.93],[11.323,75.943]],{padding:[35,35],animate:false})
     if(phase==='final') {
+      podium()
       const best=Math.max(...players.map(p=>p.total))
       const winners=players.filter(p=>p.total===best)
       el('title').textContent=winners.length>1?'It’s a tie!':winners[0].name+' wins!'
@@ -176,7 +251,17 @@ function clock() {
   const left=Math.max(0,Math.ceil((deadline-Date.now())/1000))
   el('clock').textContent=state.phase==='lobby'?state.players.length+' / 6':
     state.phase==='final'?'Final':'R'+(state.index+1)+'/5 · '+left+'s'
+  const length=state.phase==='guess'?state.seconds:state.phase==='study'?10:8
+  el('timer').value=Math.max(0,(deadline-Date.now())/(length*1000))
+  el('timer').classList.toggle('urgent',left<=5)
   if(!left && state.phase==='guess') action.disabled=true
 }
 setInterval(clock,200)
-if(initial) connect({type:'join',code:initial})
+if(initial) {
+  el('code').value=initial
+  if(sessionStorage.getItem('kg-room')===initial) connect({type:'join',code:initial})
+  else {
+    el('create').hidden=true
+    el('nick').focus()
+  }
+}

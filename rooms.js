@@ -7,16 +7,27 @@ function seat(token) {
   if (typeof token !== 'string' || !/^[a-f0-9-]{36}$/.test(token)) throw Error('Invalid seat')
   return createHash('sha256').update(token).digest('hex')
 }
-function create(key,now) {
-  return {expires:now+1200000,players:[key],start:null,guesses:[],targets:[]}
+function profile(input={},others=[]) {
+  const raw=input.name ?? ''
+  if(typeof raw!=='string'||!/^[\p{L}\p{M}\p{N} _-]{0,16}$/u.test(raw)) throw Error('Invalid nickname. Use up to 16 letters, digits, spaces or dashes.')
+  const used=name=>others.some(p=>p.name.toLowerCase()===name.toLowerCase())
+  const name=raw.trim()||names.find(n=>!used(n))
+  if(used(name)) throw Error('Nickname taken. Try another.')
+  const ids=names.map((_,i)=>i)
+  const free=ids.filter(i=>!others.some(p=>p.color===i))
+  const color=free.includes(input.color)?input.color:free[0]
+  return {name,color,avatar:ids.includes(input.avatar)?input.avatar:color,ready:!others.length,vote:false}
 }
-// Each round is 10 seconds of study, up to 30 of guessing and 8 of review.
+function create(key,now,input) {
+  return {expires:now+1200000,players:[key],profiles:[profile(input)],seconds:30,start:null,guesses:[],targets:[]}
+}
+// Each round is 10 seconds of study, a configurable guess window and 8 of review.
 function stage(room,now) {
   if(now>=room.expires) throw Error('Room expired')
   if(room.start===null) return {phase:'lobby',index:0,end:room.expires}
   let start=room.start
   for(let index=0;index<room.targets.length;index++) {
-    const reveal=room.reveals?.[index] ?? start+40000
+    const reveal=room.reveals?.[index] ?? start+10000+(room.seconds??30)*1000
     if(now<start+10000) return {phase:'study',index,end:start+10000}
     if(now<reveal) return {phase:'guess',index,end:reveal}
     if(now<reveal+8000) return {phase:'review',index,end:reveal+8000}
@@ -31,13 +42,32 @@ function apply(room,key,msg,now) {
     if(id>=0) return false
     if(phase!=='lobby') throw Error('Game already started')
     if(room.players.length>=names.length) throw Error('Room full')
+    room.profiles.push(profile(msg.profile,room.profiles))
     room.players.push(key)
     return true
   }
   if(id<0) throw Error('Unknown player')
+  if(phase==='lobby' && msg.type==='ready' && id>0) {
+    room.profiles[id].ready=!room.profiles[id].ready
+    return true
+  }
+  if(phase==='lobby' && msg.type==='duration') {
+    if(id!==0 || ![15,30,45,60].includes(msg.seconds)) throw Error('Invalid duration')
+    room.seconds=msg.seconds
+    return true
+  }
+  if(phase==='final' && msg.type==='rematch') {
+    room.profiles[id].vote=!room.profiles[id].vote
+    if(room.profiles.every(p=>p.vote)) {
+      Object.assign(room,{start:null,guesses:[],targets:[],reveals:{},expires:now+1200000})
+      room.profiles.forEach(p=>{p.vote=false;p.ready=true})
+    }
+    return true
+  }
   if(msg.type==='start') {
     if(id!==0 || phase!=='lobby') throw Error('Only the host can start')
     if(room.players.length<2) throw Error('Waiting for another player')
+    if(!room.profiles.every(p=>p.ready)) throw Error('Waiting for ready players')
     room.start=now
     room.expires=now+900000
     room.targets=chooseFive([...town,...campus])
@@ -68,9 +98,14 @@ function view(room,key,now) {
       return {pin,distance:pin ? Math.round(distance) : null,score:pin ? points(distance) : 0}
     })
     const locked = !!room.guesses[index]?.[id]
-    return {id,name:names[id],locked,rounds,total:rounds.reduce((n,r)=>n+r.score,0)}
+    return {id,...room.profiles[id],locked,rounds,total:rounds.reduce((n,r)=>n+r.score,0)}
   })
-  return {phase,index,end,me,players,now,target:phase==='study'||reveal ? room.targets[index] : undefined,
+  return {phase,index,end,me,players,seconds:room.seconds,now,target:phase==='study'||reveal ? room.targets[index] : undefined,
     targets:phase==='final' ? room.targets : undefined}
 }
-module.exports={create,code,seat,apply,view}
+// Old rooms used fixed labels and allowed the host to start immediately.
+function upgrade(room) {
+  room.seconds ??= 30
+  room.profiles ??= room.players.map((_,i)=>({name:names[i],avatar:i,color:i,ready:true,vote:false}))
+}
+module.exports={create,code,seat,apply,view,upgrade}
