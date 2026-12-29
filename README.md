@@ -43,3 +43,5 @@ Use Node.js 24 and run npm install, then npm test. Run node api/rooms.js without
 
 The hosted game requires Fluid Compute and a private Vercel Blob store with BLOB_READ_WRITE_TOKEN configured server-side. Include rooms.js, game.js, api/rooms.js, package.json and the client files in deployments. Keep credentials and personal notes out of deployment bundles.
 Use the emoji strip during study, guessing and review. Reactions show the sender for up to four seconds. The server limits each player to one reaction every two seconds and keeps only their latest reaction in the temporary room record.
+## Panorama preview
+Open viewer.html to try a partial panorama using the sample illustration or a local image. Drag, pinch, scroll or use arrow keys and +/- to navigate. Press 0 to reset. Map pins show coordinates without submitting scores. Images are opened through local object URLs. Photo rounds still need real images paired with verified camera positions.

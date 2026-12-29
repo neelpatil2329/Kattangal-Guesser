@@ -54,3 +54,4 @@ form button{width:100%}
 a.battle{background:#102d2acc;border:1px solid var(--green);color:var(--green);box-shadow:none}
 nav{flex-wrap:wrap}
 dialog p{font-size:16px;margin:12px 0}
+a.preview{display:inline-flex;background:none;box-shadow:none;border:none;padding:0;color:#d0eae1;font-size:15px;text-decoration:underline;text-underline-offset:5px}

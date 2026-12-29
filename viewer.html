@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panorama preview · KattangalGuessr</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="viewer.css">
+<script defer src="viewer.js"></script>
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+<main id="view" tabindex="0" aria-label="Panorama. Drag or use arrow keys to explore. Use plus and minus to zoom.">
+<img id="scene" draggable="false" alt="Illustrated hillside town at dusk">
+</main>
+<header>
+<a href="index.html">‹ &nbsp; Kattangal<span>Guessr</span></a>
+<button id="choose">Open photo</button>
+<input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+</header>
+<section id="intro">
+<strong>Panorama preview</strong>
+<p id="status" role="status">Loading illustration…</p>
+</section>
+<div id="tools" aria-label="Image controls" role="group">
+<button id="minus" aria-label="Zoom out">−</button>
+<output id="zoom">1×</output>
+<button id="plus" aria-label="Zoom in">+</button>
+<button id="reset">Reset</button>
+</div>
+<aside id="panel">
+<button aria-expanded="false" aria-controls="mapBox" id="toggle">Place a pin ↗</button>
+<div id="mapBox" hidden>
+<div id="map"></div>
+<p id="position" role="status">Tap the map to place a practice pin.</p>
+</div>
+</aside>
+</body>
+</html>
