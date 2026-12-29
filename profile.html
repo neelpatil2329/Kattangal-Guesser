@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Player profile · KattangalGuessr</title>
+<link rel="stylesheet" href="profile.css">
+<script defer src="profile.js"></script>
+</head>
+<body>
+<header><a href="index.html">‹ Kattangal<span>Guessr</span></a><button id="logout" hidden>Sign out</button></header>
+<main>
+<p role="status" id="status">Loading profile…</p>
+<form id="auth" hidden>
+<small>PLAYER PROFILE</small>
+<h1 id="heading">Sign in</h1>
+<p>Save your avatar, best scores and recent matches across devices.</p>
+<label>Username<input id="name" autocomplete="username" required minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" title="3–16 letters, digits or underscores"></label>
+<label>Password<input id="password" type="password" autocomplete="current-password" required minlength="15" maxlength="128"></label>
+<p id="help" hidden>Choose a nickname and a unique passphrase of at least 15 characters. Your username is the default room nickname. No email is collected, so there is no password reset. Save your login in a password manager.</p>
+<button class="go" id="submit">Sign in</button>
+<button id="switch" type="button">Create an account</button>
+<a href="index.html">Continue as guest</a>
+</form>
+<section id="dashboard" hidden>
+<small>PLAYER PROFILE</small>
+<h1 id="username"></h1>
+<p>Choose your default multiplayer avatar</p>
+<div id="faces" role="group" aria-label="Avatar"></div>
+<nav><a class="go" href="battle.html">Multiplayer</a><a href="play.html">Solo practice</a></nav>
+<h2>All-time stats</h2>
+<div id="stats"></div>
+<p>Win rate counts outright multiplayer wins. Average error includes only locked pins.</p>
+<h2>Recent games</h2>
+<div id="history"></div>
+<details><summary>Delete account</summary>
+<p>This permanently removes your login, stats and history. Temporary match records and anonymous scores are separate.</p>
+<label>Type your exact username to confirm<input id="confirm" autocomplete="off"></label>
+<button id="delete">Permanently delete account</button></details>
+</section>
+</main>
+</body></html>

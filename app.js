@@ -48,7 +48,9 @@ function practice() {
     show('study','Remember this spot','Look for roads and landmarks around the orange dot.',
       timed ? '30 seconds after hiding' : 'Up to 5,000 points','Hide target')
   }
+  let gameId
   function restart() {
+    gameId=window.crypto?.randomUUID?.()
     clearInterval(timer)
     ui('clock').textContent = ''
     area = ui('area').value
@@ -137,6 +139,12 @@ function practice() {
       ui('area').value = area
       ui('timed').checked = timed
       bests(true)
+      if(gameId && window.location?.protocol==='https:'){
+        fetch('/api/account',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({action:'solo',gameId,mode:ui('mode').textContent,rounds:results.map(r=>r.distance)})})
+          .then(r=>{if(!r.ok && r.status!==401) ui('details').textContent+=' · Profile save failed'})
+          .catch(()=>{})
+      }
     }
   }
   function summary() {

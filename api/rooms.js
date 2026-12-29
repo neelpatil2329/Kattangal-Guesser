@@ -1,3 +1,4 @@
+const accounts=require('../accounts')
 const http = require('node:http')
 const {WebSocketServer} = require('ws')
 const game = require('../rooms')
@@ -47,10 +48,19 @@ async function sweep() {
 function send(ws,data) {
   if(ws.readyState===1) ws.send(JSON.stringify(data))
 }
-function publish(code,room) {
+async function publish(code,room) {
+  let saving
   for(const ws of sockets.clients) {
     if(ws.code!==code) continue
     const state=game.view(room,ws.key,Date.now())
+    if(state.phase==='final' && ws.saved!==room.start && room.accounts && !saving) {
+      const match=code+'-'+room.start
+      const jobs=Object.entries(room.accounts).map(([i,account])=>
+        accounts.battle(account,match,state.players,Number(i)))
+      saving=Promise.all(jobs).then(()=>{
+        for(const peer of sockets.clients) if(peer.code===code) peer.saved=room.start
+      }).catch(()=>console.warn('Retrying profile update'))
+    }
     const signature=JSON.stringify({...state,now:0})
     if(ws.last!==signature) {
       ws.last=signature
@@ -66,6 +76,7 @@ function publish(code,room) {
 
     }
   }
+  await saving
 }
 const queues=new Map()
 function serial(code,fn) {
@@ -81,6 +92,10 @@ async function handle(ws,msg) {
   const code=creating ? game.code() : joining ? msg.code : ws.code
   if(typeof code!=='string'||!(/^[A-Z2-9]{6}$/).test(code)) throw Error('Enter a six-character code')
   const key=joining ? game.seat(msg.token) : ws.key
+  if(joining && ws.authCookie){
+    ws.account=await accounts.identify(ws.authCookie)
+    ws.authCookie=null
+  }
   await serial(code,async()=>{
     for(let attempt=0;attempt<5;attempt++) {
       const saved=await read(code)
@@ -88,18 +103,25 @@ async function handle(ws,msg) {
       if(!creating && !saved) throw Error('Room not found')
       const room=creating ? game.create(key,Date.now(),msg.profile) : saved.room
       const changed=creating || game.apply(room,key,msg,Date.now())
+      if(changed && joining && ws.account){
+        room.accounts ??= {}
+        const {id,uid}=ws.account
+        if(Object.values(room.accounts).some(a=>a.uid===uid)) throw Error('Already in this room on another seat')
+        room.accounts[room.players.indexOf(key)]={id,uid}
+      }
       if(changed && !await write(code,room,saved?.etag)) continue
       if(creating) sweep().catch(()=>console.warn('Room cleanup deferred'))
       if(joining) ws.supportsReactions=msg.reactions===true
       ws.key=key
       ws.code=code
-      publish(code,room)
+      await publish(code,room)
       return
     }
     throw Error('Room busy. Try again')
   })
 }
-sockets.on('connection',ws=>{
+sockets.on('connection',(ws,req)=>{
+  if(req.headers.origin==='https://'+req.headers.host) ws.authCookie=req.headers.cookie
   const idle=setTimeout(()=>{if(!ws.code) ws.close()},15000)
   ws.on('error',()=>ws.terminate())
   ws.on('close',()=>clearTimeout(idle))
@@ -133,7 +155,7 @@ setInterval(()=>{
         for(const ws of sockets.clients) if(ws.code===code) ws.close(4001,'Room expired')
         if(local) rooms.delete(code)
         else if(saved) await (await import('@vercel/blob')).del(path(code),{ifMatch:saved.etag})
-      } else publish(code,saved.room)
+      } else await publish(code,saved.room)
     }).catch(()=>{})
   }
 },1000).unref()

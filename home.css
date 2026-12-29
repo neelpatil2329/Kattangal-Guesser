@@ -10,6 +10,8 @@
   font-weight:300 700;
   font-display:swap;
 }*{box-sizing:border-box}
+header a.account{margin-left:auto;color:white;background:#06191caa;box-shadow:none;border:1px solid #ffffff55;padding:0 13px;font-size:14px;min-height:40px;letter-spacing:normal;text-transform:none;white-space:nowrap}
+@media(max-width:450px){body header{font-size:10px;gap:7px;letter-spacing:0}header a.account{padding:0 8px;font-size:12px}}
 body{
   --green:#76ff88;
   margin:0;min-height:100vh;min-height:100svh;padding:6vh 8vw;

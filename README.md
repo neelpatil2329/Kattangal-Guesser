@@ -45,3 +45,13 @@ The hosted game requires Fluid Compute and a private Vercel Blob store with BLOB
 Use the emoji strip during study, guessing and review. Reactions show the sender for up to four seconds. The server limits each player to one reaction every two seconds and keeps only their latest reaction in the temporary room record.
 ## Panorama preview
 Open viewer.html to try a partial panorama using the sample illustration or a local image. Drag, pinch, scroll or use arrow keys and +/- to navigate. Press 0 to reset. Map pins show coordinates without submitting scores. Images are opened through local object URLs. Photo rounds still need real images paired with verified camera positions.
+
+## Player profiles
+
+[Open your profile](https://kattangal-guesser.vercel.app/profile.html) to register, sign in, choose an avatar or delete your account. Guest play works without registration. Pick a public-facing username because it prefills the editable room nickname. Names in rooms are display labels. No public account directory or email recovery is provided.
+
+- Accounts require the HTTPS deployment and a private Blob store. Usernames are unique ignoring case. Node scrypt uses a per-account random salt. A seven-day HttpOnly session cookie holds an opaque token. Only token digests are stored on the server. Sign-out revokes one session. The latest five sessions may be active. Five consecutive wrong passwords pause login for ten minutes.
+- GET /api/account returns the signed-in profile or null. Same-origin JSON POST requests support register, login, logout, avatar, solo and delete. Do not send passwords in URLs or commit credentials. For a larger public audience add upstream rate limits, recovery and a transactional account database.
+- The profile shows the 30 most recent finished games and lifetime totals. Solo practice trusts reported distances. Multiplayer uses server results tied to a seat when joining a room. Remain connected through the final standings so results can be saved. Ties count as played, not won. Average error excludes missing pins.
+- Deletion removes the account including sessions and history. Anonymous leaderboard scores, browser-local bests and temporary room records are separate.
+- Run node accounts.test.js for the in-memory account tests. Production deploys also need accounts.js, api/account.js, profile.html, profile.js and profile.css.

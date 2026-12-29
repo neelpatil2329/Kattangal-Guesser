@@ -20,6 +20,13 @@ function picker(id,field,labels) {
 }
 picker('avatars','avatar',['Tiger','Peacock','Elephant','Frog','Fox','Panda'])
 picker('colors','color',['Blue','Pink','Green','Purple','Teal','Brown'])
+if(location.protocol==='https:'){
+  fetch('/api/account').then(r=>r.json()).then(({user})=>{
+    if(!user || state) return
+    if(!el('nick').value) el('nick').value=user.name
+    if(!profile.avatar) el('avatars').children[user.avatar].click()
+  }).catch(()=>{})
+}
 const token = sessionStorage.getItem('kg-seat') || crypto.randomUUID()
 sessionStorage.setItem('kg-seat',token)
 const initial = new URLSearchParams(location.search).get('room')

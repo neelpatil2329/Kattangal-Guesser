@@ -1,0 +1,37 @@
+@font-face{font-family:Outfit;src:url(fonts/outfit-latin-wght-normal.woff2)}
+@font-face{font-family:Space;src:url(fonts/space-grotesk-latin-wght-normal.woff2)}
+*{box-sizing:border-box}
+details{margin-top:26px;color:#ffbcaa}
+summary{cursor:pointer}
+#delete{margin-top:12px;color:#ffbcaa}
+[hidden]{display:none!important}
+body{margin:0 auto;width:min(92%,840px);background:linear-gradient(#031619b8,#031619ee),url(hills.png) center/cover fixed #06191c;color:white;font:16px/1.45 Space,system-ui,sans-serif}
+header,nav,#faces,.record{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:26px 0}
+header a{font:850 clamp(18px,4vw,26px) Outfit,sans-serif;letter-spacing:-.04em}
+a{text-decoration:none;color:white}
+span,small,#status{color:#76ff88}
+small{letter-spacing:.14em;font-weight:bold}
+h1,h2{font:800 clamp(30px,5vw,48px)/1.1 Outfit,sans-serif;margin:10px 0;overflow-wrap:anywhere}
+h2{font-size:24px;margin-top:30px}
+form,section{border-radius:24px;background:#0b2326f5;border:1px solid #ffffff26;padding:clamp(18px,5vw,40px);margin:0 auto 30px}
+form{max-width:440px}
+button,input,nav a{font:700 16px Space,sans-serif;color:white;background:#153539;border:1px solid #ffffff40;border-radius:12px;padding:12px;cursor:pointer;text-align:center}
+p{color:#c1d8d6;font-size:15px}
+#status{background:#051619;padding:10px;border-radius:8px}
+#status:empty{display:none}
+label,form button,form a,input{display:block;width:100%;margin:15px 0 0}
+form a{text-align:center}
+input{margin-top:6px;cursor:text;text-align:left;background:#051619}
+.go{background:#76ff88;color:#051619}
+#faces button,nav a{flex:1;min-width:0}
+#faces button{font-size:clamp(19px,4vw,28px);padding:7px 0}
+[aria-pressed=true],button:hover,nav a:hover{outline:2px solid #76ff88}
+nav{margin-top:20px}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}
+article{padding:16px;border-radius:14px;background:#06191c;line-height:1.8}
+article b{display:block;color:#76ff88;font:800 21px Outfit,sans-serif}
+.record{padding:14px 0;border-bottom:1px solid #ffffff30}
+.record b{white-space:nowrap}
+.record time{display:block;color:#b1c6ca;font-size:13px}
+@media(max-width:460px){nav{flex-wrap:wrap}nav a{font-size:14px;padding:11px 4px}}
