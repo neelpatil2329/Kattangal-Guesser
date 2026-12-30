@@ -33,6 +33,8 @@ test('private accounts, cross-device sign-in, statistics, logout and deletion',a
   const user=await auth.identify(cookie)
   assert.equal(user.stats.solo.best,7500)
   assert.equal(user.stats.solo.games,1)
+  assert.equal(user.stats.awards.perfect,true)
+  assert.equal(user.stats.awards.close,1)
   assert.equal(user.stats.battle.wins,1)
   assert.equal(user.stats.battle.games,2)
   assert.equal(user.history.length,3)

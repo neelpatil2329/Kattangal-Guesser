@@ -10,6 +10,11 @@ async function refresh(body){
     player=state.player
     el('date').textContent=new Date(state.date).toLocaleDateString('en-IN',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'}).toUpperCase()
     const n=player?.rounds.length||0
+    el('streak').hidden=!player
+    if(player){
+      const {current,best}=player.awards
+      el('streak').textContent='Daily streak · '+current+' day'+(current===1?'':'s')+' · Personal best '+best
+    }
     el('sharing').hidden=!player
     el('visibility').textContent=player?.listed?'Leave daily board':'Join daily board'
     el('progress').textContent=n===5?'Completed · '+player.score.toLocaleString()+' / 25,000':

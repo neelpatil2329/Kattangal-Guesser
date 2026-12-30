@@ -36,6 +36,7 @@ test('one saved attempt across tabs and devices, server scores, visibility, rese
   assert.equal(race.filter(r=>r.status==='fulfilled').length,1)
   assert.equal((await auth.daily(second,date,set)).score,5000)
   for(let i=1;i<5;i++) await play(i)
+  assert.deepEqual((await auth.daily(second,date,set)).awards,{perfect:true,close:5,current:1,best:1})
   await assert.rejects(play(4),{status:409})
   await assert.rejects(play(5),{status:409})
   assert.deepEqual(board(rows,date),[])
@@ -46,6 +47,12 @@ test('one saved attempt across tabs and devices, server scores, visibility, rese
   assert.deepEqual(board(rows,date),[])
   await show(true)
   assert.equal((await auth.daily(second,'2027-01-02',set)).rounds.length,0)
+  const tomorrow='2027-01-02'
+  for(let index=0;index<5;index++){
+    const p=await auth.daily(second,tomorrow,set,{action:'guess',index,lat:11,lng:75,date:tomorrow})
+    assert.equal(p.awards.current,index===4?2:1)
+  }
+  assert.equal((await auth.identify(cookie)).stats.awards.best,2)
   await auth.request({action:'delete',confirm:credentials.name},cookie)
   assert.deepEqual(board(rows,date),[])
 })

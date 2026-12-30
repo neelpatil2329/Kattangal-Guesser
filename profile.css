@@ -35,3 +35,20 @@ article b{display:block;color:#76ff88;font:800 21px Outfit,sans-serif}
 .record b{white-space:nowrap}
 .record time{display:block;color:#b1c6ca;font-size:13px}
 @media(max-width:460px){nav{flex-wrap:wrap}nav a{font-size:14px;padding:11px 4px}}
+
+/* Profile achievements */
+#earned{font:700 15px Space,sans-serif;margin-left:6px}
+.streak{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#133731;border:1px solid #346358;border-radius:15px;padding:14px 16px}
+.streak span{font-size:14px}
+#badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#badges article{display:flex;flex-direction:column;line-height:1.35;border:1px solid #ffffff20;padding:15px}
+#badges article.earned{background:linear-gradient(145deg,#17463c,#082021);border-color:#76ff8888}
+#badges article div{font-size:25px;filter:grayscale(1);opacity:.7}
+#badges .earned div{filter:none;opacity:1}
+#badges h3{font:700 18px Outfit,sans-serif;margin:8px 0 0}
+#badges p{font-size:14px;margin:5px 0 16px}
+#badges progress{width:100%;height:7px;margin:auto 0 6px;accent-color:#76ff88}
+#badges strong{font-size:13px;color:#bed5ce}
+#badges .earned strong,#streak{color:#76ff88}
+@media(max-width:650px){#badges{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#badges article{padding:11px}}
+@media(max-width:360px){#badges{grid-template-columns:1fr}}

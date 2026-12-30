@@ -1,4 +1,5 @@
 const {randomBytes,createHash,scrypt,timingSafeEqual}=require('node:crypto')
+const achievements=require('./achievements')
 const rankings=require('./rankings')
 const derive=require('node:util').promisify(scrypt)
 const hash=value=>createHash('sha256').update(value).digest('hex')
@@ -33,7 +34,10 @@ const storage={
     }
   }
 }
-function publicData({name,avatar,history,stats}){return {name,avatar,history,stats}}
+function publicData(user){
+  const {name,avatar,history,stats}=user
+  return {name,avatar,history,stats:{...stats,awards:stats.awards?.current===undefined?achievements.snapshot(user):stats.awards}}
+}
 async function passwordKey(password,salt){
   return derive(password,salt,64,{N:32768,r:8,p:3,maxmem:64*1024*1024})
 }
@@ -92,6 +96,7 @@ function service(store=storage,sync=rankings.sync){
     const user=await edit(account.id,data=>{
       if(data?.uid===account.uid && addResult(data,entry)){
         rankings.record(data.stats.battle,entry,time)
+        achievements.record(data.stats,player.rounds)
         return data
       }
     })
@@ -110,7 +115,9 @@ function service(store=storage,sync=rankings.sync){
       if(body.action==='visibility' && typeof body.listed==='boolean'){
         data.dailyListed=body.listed
       }else if(body.action==='guess'){
+        if(data.daily && data.daily.date!==date) achievements.record(data.stats,data.daily.rounds,data.daily.date)
         require('./daily').submit(data,date,set,body,fail)
+        achievements.record(data.stats,data.daily.rounds,date)
         if(data.daily.rounds.length<5) return data
       }else fail(400,'Invalid action.')
       const stats=data.stats.battle
@@ -121,7 +128,8 @@ function service(store=storage,sync=rankings.sync){
     if(!allowed(user,s)) return null
     const progress=user.daily?.date===date?user.daily:{rounds:[],score:0}
     if(body?.action==='visibility'||(progress.rounds.length===5 && user.dailyListed)) await sync(user)
-    return {name:user.name,listed:!!user.dailyListed,rounds:progress.rounds,score:progress.score}
+    return {name:user.name,listed:!!user.dailyListed,rounds:progress.rounds,score:progress.score,
+      awards:achievements.snapshot(user,date)}
   }
   async function request(body,header){
     const {action,name,password,avatar}=body

@@ -5,6 +5,34 @@ function node(tag,text){
   item.textContent=text
   return item
 }
+function showBadges(stats){
+  const {perfect,close,current,best}=stats.awards
+  const {wins}=stats.battle
+  const badges=[
+    ['🎯','Bullseye','Score 5,000 on one pin',Number(perfect),1],
+    ['📍','Local expert','Land all five pins within 50 m in one game',close,5],
+    ['🏆','First victory','Win a multiplayer game outright',wins,1],
+    ['👑','Champion','Win five multiplayer games outright',wins,5],
+    ['🔥','On a roll','Complete three daily challenges in a row',best,3],
+    ['🗓️','Full week','Complete seven daily challenges in a row',best,7]
+  ]
+  ui('streak').textContent=current+'-day streak · Best '+best
+  ui('earned').textContent=badges.filter(([, , ,value,goal])=>value>=goal).length+' / '+badges.length
+  ui('badges').replaceChildren(...badges.map(([symbol,title,description,value,goal])=>{
+    const card=node('article','')
+    const earned=value>=goal
+    const icon=node('div',symbol)
+    icon.setAttribute('aria-hidden','true')
+    const meter=node('progress','')
+    meter.setAttribute('aria-label',title)
+    meter.max=goal
+    meter.value=Math.min(value,goal)
+    card.classList.toggle('earned',earned)
+    card.append(icon,node('h3',title),node('p',description),meter,
+      node('strong',earned?'✓ Unlocked':value+' / '+goal))
+    return card
+  }))
+}
 function display(user){
   ui('auth').hidden=!!user
   ui('dashboard').hidden=ui('logout').hidden=!user
@@ -17,6 +45,7 @@ function display(user){
   ui('ranking').textContent=listed?'Leave leaderboard':'Join leaderboard'
   ui('ranking').onclick=()=>request({action:'ranking',listed:!listed})
   ui('username').textContent=user.name
+  showBadges(user.stats)
   const names=['Tiger','Peacock','Elephant','Frog','Fox','Panda']
   ui('faces').replaceChildren(...['🐯','🦚','🐘','🐸','🦊','🐼'].map((face,avatar)=>{
     const b=node('button',face)

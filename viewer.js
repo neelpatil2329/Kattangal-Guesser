@@ -297,6 +297,10 @@ confirmPin.onclick=async()=>{
       const answer=await response.json()
       if(isDaily){
         verified=answer.player.rounds[rounds.length]
+        if(rounds.length===4){
+          const streak=answer.player.awards.current
+          document.querySelector('#results a').textContent=streak+'-day streak · Daily board ↗'
+        }
         if(answer.image) chosen[rounds.length+1]={version:answer.image}
       }
       target=answer.target
