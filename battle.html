@@ -10,6 +10,7 @@
 <script defer src="motion.js"></script>
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script defer src="game.js"></script>
+<script defer src="vendor/qrcode.js"></script>
 <script defer src="battle.js"></script>
 <link rel="stylesheet" href="polish.css">
 </head>
@@ -36,6 +37,8 @@
 <p id="hint"></p>
 <div id="invite">
 <button id="link">Copy invite link</button>
+<button id="qr">Show QR code</button>
+<label>Photo difficulty<select id="difficulty"><option>Mixed</option><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
 <label>Time to guess<select id="duration"><option>15</option><option selected>30</option><option>45</option><option>60</option></select> seconds</label>
 </div>
 <div id="notice" role="status" aria-live="polite" hidden></div>
@@ -56,5 +59,12 @@
 <button id="expand" aria-expanded="false">Expand map</button>
 </div>
 </main>
+<dialog id="qrDialog" aria-labelledby="qrHeading">
+<h2 id="qrHeading">Scan to join</h2>
+<p>Scan with your phone camera, choose a nickname and tap Join room.</p>
+<canvas id="qrImage" aria-label="Room invitation QR code"></canvas>
+<strong id="qrCode"></strong>
+<form method="dialog"><button>Close</button></form>
+</dialog>
 <footer>Five published photos when available, otherwise map practice. Share the code only with friends. The server temporarily stores nicknames and game pins, not your device location.</footer>
 </body></html>

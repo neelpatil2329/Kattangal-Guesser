@@ -149,21 +149,31 @@ const confirmPin=byId('confirm')
 const heading=byId('heading')
 const positionText=byId('position')
 let photos=[], chosen=[], rounds=[], cursor=0
+const level=byId('level')
+level.onchange=()=>libraryGame()
+let libraryRequest=0
 async function libraryGame(play=false){
+  const request=++libraryRequest
   const status=byId('availability')
   const button=byId('online')
   button.hidden=true
   if(!byId('setup').open) byId('setup').showModal()
   try{
-    const response=await fetch('/api/photos')
+    const response=await fetch('/api/photos?difficulty='+level.value)
     if(!response.ok) throw Error()
-    const {rounds:ids}=await response.json()
+    const {rounds:ids,counts}=await response.json()
+    if(request!==libraryRequest) return
+    for(const option of level.options){
+      const key=option.value
+      option.value=key
+      option.textContent=key+' · '+counts[key]+' spots'
+    }
     if(ids.length<5){
-      status.textContent='Online games unlock at five published spots. Try a local game below.'
+      status.textContent=level.value+' has '+counts[level.value]+' of 5 required locations. Choose another level or build a local game.'
       return
     }
     if(!window.L) throw Error()
-    status.textContent='Explore five published photos from Kattangal and campus.'
+    status.textContent='Five different locations · '+level.value+' difficulty'
     button.hidden=false
     button.onclick=()=>{
       photos=ids.map(version=>({version}))
@@ -173,10 +183,10 @@ async function libraryGame(play=false){
       startGame()
     }
     if(play && byId('setup').open) button.click()
-  }catch{status.textContent='Online game unavailable. Check your connection and try again.'}
+  }catch{if(request===libraryRequest) status.textContent='Online game unavailable. Check your connection and try again.'}
 }
 byId('pack').onclick=()=>libraryGame()
-if(location.search==='?play') libraryGame(true)
+if(location.search==='?play') libraryGame()
 if(isDaily){
   byId('choose').hidden=byId('pack').hidden=true
   document.querySelector('header a').href='daily.html'
@@ -256,7 +266,7 @@ function summarize(){
   }))
   byId('results').showModal()
 }
-byId('again').onclick=()=>{byId('results').close();if(photos[0].version) location.replace('viewer.html?play');else startGame()}
+byId('again').onclick=()=>{byId('results').close();if(photos[0].version) libraryGame(true);else startGame()}
 confirmPin.onclick=async()=>{
   if(mode==='ready') return startGame()
   if(mode==='review'){

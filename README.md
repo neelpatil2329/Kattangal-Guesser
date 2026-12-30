@@ -58,3 +58,9 @@ Open viewer.html to try a partial panorama using the sample illustration or a lo
 Photo game in viewer.html lets one player select at least five local images and mark each camera position, then hand the device to a friend. Five random rounds are scored locally. Refreshing discards the set. These personal games are excluded from online rankings.
 Rematch invitations appear on the results screen. Leave room announces departure. A lost connection has a ten-second grace period after detection, then the seat is marked left. All original players must be connected to rematch. Run node rematch.test.js against the local room server for a full two-player rematch and departure test.
 Use node rematch.test.js ws://127.0.0.1:8192 6 to check all six seats, including every saved pin, the fifth review, rematch and departure. Room snapshots use compressed binary storage and conditional writes. The server groups concurrent guesses and votes in short batches.
+
+## Photo difficulty and QR invites
+
+Choose Photo game on the home page to see the number of distinct published locations available at each difficulty. On the admin page, assign Easy to familiar landmarks, Medium to less obvious views, and Hard to subtle clues. Each selected level needs five different spots. Mixed combines all published levels. The daily challenge keeps one shared set for everyone.
+
+In a private lobby, only the host can set photo difficulty. When fewer than five locations are published overall, Mixed uses map practice. Select Show QR code to share the room link. Guests scan it with their camera, choose a nickname and tap Join room. The code is generated in the browser with qrcode-generator 1.4.4 by Kazuhiko Arase (MIT, vendored in vendor/qrcode.js). Only share invitations with intended players.

@@ -366,3 +366,23 @@ input{accent-color:var(--accent)}
   #game .player.closest{animation:closest-arrival .5s ease-out}
   @keyframes closest-arrival{from{box-shadow:inset 0 0 18px #eac69655}}
 }
+#invite{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px}
+#invite label{margin:0;font-size:13px;color:var(--muted);min-width:0}
+#invite :is(button,select){width:100%;font-size:14px;padding:9px 5px;min-height:40px;margin:0}
+#invite select{display:block;margin-top:4px}
+#invite select:disabled{opacity:1;color:var(--muted);cursor:default}
+#qrDialog{text-align:center}
+#qrImage{width:min(100%,290px,52dvh);height:auto;display:block;margin:auto;image-rendering:pixelated;border-radius:10px}
+#qrCode{display:block;letter-spacing:.16em;font-size:24px;color:var(--accent);margin:10px auto}
+@media(max-height:640px){
+  #game #invite :is(button,select){font-size:12px;padding:3px;min-height:30px}
+  #invite label{font-size:11px}
+}
+@media(max-height:475px) and (orientation:landscape){
+  #game.lobby #invite{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #invite label{font-size:10px}
+  #qrDialog{width:92vw;padding:14px}
+  #qrDialog[open]{display:grid;grid-template-columns:45% 1fr;align-items:center}
+  #qrImage{grid-area:1/1/5/2;width:min(96%,72dvh)}
+  #qrDialog p,#qrCode{margin:4px;font-size:15px}
+}

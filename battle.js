@@ -70,7 +70,11 @@ function connect(msg) {
     busy=false
     if(data.error) {
       pendingPin=null
-      if(state) el('duration').value=String(state.seconds)
+      if(state){
+        el('duration').value=String(state.seconds)
+        el('difficulty').value=state.difficulty||'Mixed'
+        el('difficulty').disabled=state.me!==0
+      }
       error(data.error)
       if(!state) socket.close(1000)
       else updateAction()
@@ -132,12 +136,57 @@ el('copy').onclick=async()=>{
     setTimeout(()=>el('copy').textContent='Copy '+state.code,1300)
   } catch {error('Room code: '+state.code)}
 }
+function inviteURL(){
+  const url=new URL('battle.html',location.href)
+  url.searchParams.set('room',state.code)
+  return url.href
+}
+el('qr').onclick=()=>{
+  if(location.protocol==='file:') return error('Use the hosted game to share a QR invitation.')
+  try{
+    const qr=qrcode(0,'M')
+    qr.addData(inviteURL(),'Byte')
+    qr.make()
+    const canvas=el('qrImage')
+    const size=qr.getModuleCount()
+    const unit=10
+    canvas.width=canvas.height=(size+8)*unit
+    const ctx=canvas.getContext('2d')
+    ctx.fillStyle='white'
+    ctx.fillRect(0,0,canvas.width,canvas.height)
+    ctx.fillStyle='black'
+    for(let row=0;row<size;row++) for(let col=0;col<size;col++)
+      if(qr.isDark(row,col)) ctx.fillRect((col+4)*unit,(row+4)*unit,unit,unit)
+    el('qrCode').textContent=state.code
+    el('qrDialog').showModal()
+  }catch{error('QR code unavailable. Copy the invite link instead.')}
+}
 el('link').onclick=async()=>{
   try{
-    await navigator.clipboard.writeText(location.href)
+    await navigator.clipboard.writeText(inviteURL())
     el('link').textContent='Link copied!'
     setTimeout(()=>el('link').textContent='Copy invite link',1400)
   }catch{error('Share this link: '+location.href)}
+}
+const difficulty=el('difficulty')
+async function refreshLevels(){
+  try{
+    const response=await fetch('/api/photos?levels=1')
+    if(!response.ok) return
+    const {counts}=await response.json()
+    for(const option of difficulty.options){
+      const level=option.value
+      option.value=level
+      const n=counts[level]
+      option.disabled=level!=='Mixed' && n<5
+      option.textContent=level==='Mixed' && n<5?'Map practice':level+' · '+(n<5?n+'/5':n)
+    }
+  }catch{/* The room server validates availability on start. */}
+}
+difficulty.onchange=()=>{
+  if(socket?.readyState!==1||state.me!==0) return
+  difficulty.disabled=true
+  send({type:'difficulty',level:difficulty.value})
 }
 el('duration').onchange=()=>send({type:'duration',seconds:Number(el('duration').value)})
 function expand(on) {
@@ -423,6 +472,10 @@ function render(data) {
   el('game').classList.toggle('lobby',phase==='lobby')
   el('game').classList.toggle('final',phase==='final')
   el('invite').hidden=phase!=='lobby'
+  if(phase!=='lobby' && el('qrDialog').open) el('qrDialog').close()
+  if(changed && phase==='lobby') refreshLevels()
+  difficulty.disabled=me!==0
+  difficulty.value=data.difficulty||'Mixed'
   el('duration').disabled=me!==0
   el('duration').value=String(data.seconds)
 
@@ -489,7 +542,7 @@ function clock() {
   if(!left && state.phase==='guess') action.disabled=true
 }
 setInterval(clock,200)
-if(initial) {
+if(initial && /^[A-Z2-9]{6}$/.test(initial)) {
   el('code').value=initial
   if(sessionStorage.getItem('kg-room')===initial) connect({type:'join',code:initial})
   else {

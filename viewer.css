@@ -48,3 +48,5 @@ dialog form{display:inline}
 #position{overflow-wrap:anywhere}
 #panel{max-height:85dvh;overflow:auto}
 @media(max-width:550px){header{flex-wrap:wrap;gap:8px}header a{width:100%}#intro{top:115px}#map{height:34dvh}}
+.photo-level{display:block;margin-top:16px;color:var(--muted);font-size:14px}
+#level{display:block;background:var(--ink);color:var(--paper);border:1px solid var(--edge);border-radius:10px;padding:10px;margin-top:6px;font:500 16px Space,sans-serif;width:100%}

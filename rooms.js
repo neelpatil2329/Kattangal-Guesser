@@ -81,6 +81,11 @@ function apply(room,key,msg,now,processed=now,photos=[]) {
     room.profiles[id].ready=!room.profiles[id].ready
     return true
   }
+  if(phase==='lobby' && msg.type==='difficulty'){
+    if(id!==0 || !require('./library').levels.includes(msg.level)) throw Error('Invalid difficulty')
+    room.difficulty=msg.level
+    return true
+  }
   if(phase==='lobby' && msg.type==='duration') {
     if(id!==0 || ![15,30,45,60].includes(msg.seconds)) throw Error('Invalid duration')
     room.seconds=msg.seconds
@@ -103,6 +108,8 @@ function apply(room,key,msg,now,processed=now,photos=[]) {
     if(room.players.length<2) throw Error('Waiting for another player')
     if(room.players.some((_,i)=>presence(room,i,now)!=='online')) throw Error('Waiting for all players to return')
     if(!room.profiles.every(p=>p.ready)) throw Error('Waiting for ready players')
+    if((room.difficulty||'Mixed')!=='Mixed' && photos.length!==5)
+      throw Error('Waiting for five distinct '+room.difficulty+' photos. Choose Mixed or another level.')
     room.start=now
     room.expires=now+900000
     room.photos=photos.map(p=>p.image)
@@ -138,7 +145,7 @@ function view(room,key,now) {
     const locked = !!room.guesses[index]?.[id]
     return {id,...room.profiles[id],presence:presence(room,id,now),locked,rounds,total:rounds.reduce((n,r)=>n+r.score,0)}
   })
-  return {phase,index,end,me,players,match:room.start,seconds:room.seconds,now,photo:phase==='study'||phase==='guess'?room.photos?.[index]:undefined,
+  return {phase,index,end,me,players,match:room.start,seconds:room.seconds,difficulty:room.difficulty||'Mixed',now,photo:phase==='study'||phase==='guess'?room.photos?.[index]:undefined,
     target:(phase==='study'&&!room.photos?.length)||reveal ? room.targets[index] : undefined,
     targets:phase==='final' ? room.targets : undefined}
 }

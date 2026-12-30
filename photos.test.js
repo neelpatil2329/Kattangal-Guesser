@@ -55,3 +55,28 @@ test('both players share five clues, answers only on review, early finish and re
   for(const key of room.players) rooms.apply(room,key,{type:'rematch'},t+1)
   assert.deepEqual(room.photos,[])
 })
+
+test('each level requires five distinct matching photos, while Mixed includes every level',()=>{
+  const pool=items.map(p=>({...p,difficulty:'Easy'}))
+  const hard=items.map(p=>({...p,difficulty:'Hard',version:'hard-'+p.version,lat:p.lat+1}))
+  pool.push(...hard,hard[0],{...items[0],difficulty:'Medium'})
+  assert.deepEqual(library.counts(pool),{Mixed:10,Easy:5,Medium:1,Hard:5})
+  assert.deepEqual(library.select(pool,'Medium'),[])
+  assert.deepEqual(library.select(pool,'Hard').map(p=>p.version).sort(),hard.map(p=>p.version))
+  assert.throws(()=>library.select(pool,'Other'),/Invalid difficulty/)
+})
+test('only the host can select difficulty and a filtered match cannot fall back silently',()=>{
+  const room=rooms.create('a',0)
+  rooms.apply(room,'b',{type:'join'},1)
+  rooms.apply(room,'b',{type:'ready'},2)
+  const change={type:'difficulty',level:'Hard'}
+  assert.throws(()=>rooms.apply(room,'b',change,3),/Invalid difficulty/)
+  assert.throws(()=>rooms.apply(room,'a',{...change,level:'Other'},3),/Invalid difficulty/)
+  rooms.apply(room,'a',change,4)
+  assert.equal(rooms.view(room,'b',5).difficulty,'Hard')
+  assert.throws(()=>rooms.apply(room,'a',{type:'start'},6),/five distinct/)
+  assert.equal(room.start,null)
+  rooms.apply(room,'a',{type:'start'},7,7,library.select(items.map(p=>({...p,difficulty:'Hard'})),room.difficulty))
+  assert.equal(room.photos.length,5)
+  assert.throws(()=>rooms.apply(room,'a',change,8))
+})

@@ -7,8 +7,12 @@ module.exports=async(req,res)=>{
     if(req.method==='GET'){
       const {photo}=req.query
       if(photo===undefined){
-        const rounds=library.select(items).map(p=>p.version)
-        return res.json({rounds})
+        const level=req.query.difficulty??'Mixed'
+        if(!library.levels.includes(level)) return res.status(400).end()
+        const counts=library.counts(items)
+        if(req.query.levels) return res.json({counts})
+        const rounds=library.select(items,level).map(p=>p.version)
+        return res.json({rounds,counts})
       }
       const item=items.find(p=>p.image===photo||p.version===photo)
       if(!item) return res.status(404).end()
