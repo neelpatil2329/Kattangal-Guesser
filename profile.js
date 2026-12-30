@@ -8,7 +8,11 @@ function node(tag,text){
 function display(user){
   ui('auth').hidden=!!user
   ui('dashboard').hidden=ui('logout').hidden=!user
+  ui('manage').hidden=true
   if(!user) return
+  fetch('/api/locations?status=1').then(r=>{
+    if(r.ok && !ui('dashboard').hidden) ui('manage').hidden=false
+  }).catch(()=>{})
   ui('username').textContent=user.name
   const names=['Tiger','Peacock','Elephant','Frog','Fox','Panda']
   ui('faces').replaceChildren(...['🐯','🦚','🐘','🐸','🦊','🐼'].map((face,avatar)=>{

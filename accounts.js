@@ -102,7 +102,7 @@ function service(store=storage){
       const secret=random()
       const data=await edit(id,async old=>{
         const now=Date.now()
-        if(action==='register' && old) fail(409,'That username is taken.')
+        if(action==='register' && (old || name.toLowerCase()===process.env.KG_ADMIN_NAME)) fail(409,'That username is taken.')
         if(old?.blockedUntil>now) fail(429,'Too many attempts. Wait 10 minutes.')
         const salt=old?.salt||random()
         const key=await passwordKey(password,salt)

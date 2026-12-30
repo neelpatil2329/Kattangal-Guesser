@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Location library · KattangalGuessr</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="admin.css">
+</head><body>
+<header><a href="index.html">Kattangal<span>Guessr</span></a><a href="profile.html">My profile ↗</a></header>
+<main>
+<small>ADMINISTRATION</small><h1>Location library</h1>
+<p id="message" role="status">Checking access…</p>
+<section hidden id="studio">
+<aside><button id="add">＋ Add location</button><h2 id="count"></h2><div id="list"></div></aside>
+<form id="editor"><fieldset id="fields">
+<h2 id="heading">New location</h2>
+<label>Panorama or photo<input id="file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<div id="preview" tabindex="0"><img id="picture" hidden alt="Location preview"><span id="hint">Choose a JPEG, PNG or WebP to preview</span></div>
+<label>Location name<input id="title" maxlength="80" required placeholder="e.g. Main gate"></label>
+<div class="pair"><label>Area<select id="area"><option>Kattangal</option><option>Campus</option></select></label>
+<label>Difficulty<select id="difficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select></label></div>
+<p>Tap the map or drag the pin to mark where the photo was taken.</p>
+<div id="map"></div>
+<div class="pair"><label>Latitude<input id="lat" required type="number" step="any" min="-90" max="90"></label>
+<label>Longitude<input id="lng" required type="number" step="any" min="-180" max="180"></label></div>
+<footer><button>Save privately</button><button id="remove" type="button" hidden>Delete</button></footer>
+<p id="feedback" role="status"></p>
+</fieldset></form></section></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="admin.js"></script></body></html>
