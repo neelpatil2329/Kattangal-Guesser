@@ -216,7 +216,9 @@ function node(tag,text) {
   element.textContent=text
   return element
 }
+const reviewRows=new Map()
 function standings(index) {
+  reviewRows.clear()
   const sorted=[...state.players].sort((a,b)=>b.total-a.total)
   if(state.phase==='final') return finalStandings(sorted,index)
   el('players').replaceChildren(...sorted.map(p=>{
@@ -233,7 +235,11 @@ function standings(index) {
     const labels=[offline,p.id===0?'HOST':'',detail,p.vote?'Rematch ✓':''].filter(Boolean)
     if(labels.length) name.append(node('small',labels.join(' · ')))
     const value=state.phase==='lobby' && offline ? '—' : state.phase==='lobby' ? (p.ready?'✓ Ready':'Waiting') : p.total.toLocaleString('en-US')
-    row.append(marker,name,node('b',value))
+    const total=node('b',value)
+    row.append(marker,name,total)
+    if(state.phase==='review'){
+      reviewRows.set(p.id,{row,total,info:name.querySelector('small'),offline})
+    }
     return row
   }))
 }
@@ -301,21 +307,86 @@ function finalStandings(sorted,index){
     'Your pins · '+distances.length+'/5   ·   Best '+Math.min(...distances)+' m   ·   Average '+Math.round(distances.reduce((a,b)=>a+b,0)/distances.length)+' m' : 'No pins locked this game'
 }
 let selectedRound=4
+let reveal=null
+const lowMotion=matchMedia('(prefers-reduced-motion: reduce)')
+function stopReveal(){
+  if(reveal) cancelAnimationFrame(reveal.frame)
+  reveal=null
+}
+function paintReveal(){
+  if(!reveal) return
+  cancelAnimationFrame(reveal.frame)
+  // Follow the server's review window. Reconnecting never restarts the sequence.
+  const elapsed=lowMotion.matches||reveal.done?Infinity:Math.max(0,8000-(deadline-Date.now()))
+  const progress=n=>Math.max(0,Math.min(1,n))
+  const settled=elapsed>=reveal.length
+  for(const entry of reveal.entries){
+    const {player,round,marker,path,halo,start,closest}=entry
+    const age=elapsed-start
+    const fall=progress(age/310)
+    const line=progress((age-240)/440)
+    const count=progress((age-300)/880)
+    if(marker){
+      marker.style.opacity=String(progress(fall*4))
+      marker.style.transform=fall===1?'':'translateY('+(-36*(1-fall)**2+4*Math.sin(fall*Math.PI))+'px)'
+    }
+    if(path){
+      path.style.opacity=line===0?'0':'.94'
+      path.style.strokeDashoffset=String(1-line)
+    }
+    if(halo) halo.style.opacity=settled?'1':'0'
+    const row=reviewRows.get(player.id)
+    if(!row) continue
+    const earned=count===1?round.score:Math.floor(round.score*(1-(1-count)**3))
+    const score=(player.total-round.score+earned).toLocaleString('en-US')
+    const text=[row.offline,player.id===0?'HOST':'',closest&&settled?'Closest':'',
+      age<0?'Revealing…':round.distance+' m · +'+earned.toLocaleString('en-US')].filter(Boolean).join(' · ')
+    if(row.total.textContent!==score) row.total.textContent=score
+    if(row.info.textContent!==text) row.info.textContent=text
+    row.row.classList.toggle('closest',closest&&settled)
+  }
+  if(settled) reveal.done=true
+  else reveal.frame=requestAnimationFrame(paintReveal)
+}
+lowMotion.addEventListener?.('change',paintReveal)
 function review(index) {
   selectedRound=index
+  stopReveal()
   layers.clearLayers()
   const target=state.targets?.[index]||state.target
-  const bounds=[target]
-  state.players.forEach(p=>{
-    const pos=p.rounds[index].pin
-    if(!pos) return
-    bounds.push(pos)
-    L.polyline([target,pos],{color:colors[p.color],dashArray:'5 6'}).addTo(layers)
-    dot(pos,colors[p.color])
+  const guesses=state.players.filter(p=>p.rounds[index].pin).map(player=>{
+    const round=player.rounds[index]
+    return {player,round,metres:distanceMetres(round.pin,target)}
+  }).sort((a,b)=>b.metres-a.metres)
+  map.fitBounds([target,...guesses.map(g=>g.round.pin)],{padding:[40,40],maxZoom:18,animate:false})
+  const live=state.phase==='review'
+  const best=guesses.at(-1)?.metres
+  for(const entry of guesses){
+    const {round,player}=entry
+    const line=L.polyline([round.pin,target],{color:colors[player.color],weight:3,interactive:false}).addTo(layers)
+    entry.path=line.getElement?.()
+    if(entry.path && live){
+      entry.path.setAttribute('pathLength','1')
+      entry.path.style.strokeDasharray='1 1'
+    }
+  }
+  guesses.forEach((entry,i)=>{
+    const {player,round,metres}=entry
+    entry.start=i*570
+    entry.closest=Math.abs(metres-best)<0.000001
+    if(entry.closest){
+      const ring=L.circleMarker(round.pin,{radius:16,weight:3,color:'#ffda8e',fill:false,
+        interactive:false,className:'closest-ring'}).addTo(layers)
+      entry.halo=ring.getElement?.()
+    }
+    entry.marker=dot(round.pin,colors[player.color],entry.closest?11:9).getElement?.()
   })
   dot(target,'#f97316',7)
-  map.fitBounds(bounds,{padding:[40,40],maxZoom:18,animate:false})
   standings(index)
+  if(live && guesses.length){
+    reveal={entries:guesses,length:guesses.at(-1).start+1180}
+    paintReveal()
+  }
   Array.from(el('history').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
 }
 function showPhoto(open){
@@ -325,7 +396,8 @@ function showPhoto(open){
 el('swap').onclick=()=>showPhoto(el('clue').hidden)
 el('scene').onerror=()=>{el('hint').textContent='Photo unavailable. The library may have changed.'}
 function render(data) {
-  const changed=state?.phase!==data.phase || state?.index!==data.index
+  const changed=state?.phase!==data.phase || state?.index!==data.index || state?.match!==data.match
+  if(changed) stopReveal()
   state=data
   deadline=Date.now()+data.end-data.now
   if(!map) setup()
@@ -354,7 +426,8 @@ function render(data) {
   el('duration').disabled=me!==0
   el('duration').value=String(data.seconds)
 
-  if(phase!=='final'||!changed) standings(phase==='final'?selectedRound:index)
+  if(!changed || (phase!=='final' && phase!=='review')) standings(phase==='final'?selectedRound:index)
+  if(!changed && phase==='review') paintReveal()
   if(changed) {
     expand(false)
     layers.clearLayers()
