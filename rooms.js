@@ -57,7 +57,7 @@ function disconnect(room,key,connection,now,left=false) {
   room.profiles[id].vote=false
   return true
 }
-function apply(room,key,msg,now) {
+function apply(room,key,msg,now,processed=now) {
   const {phase,index} = stage(room,now)
   const id = room.players.indexOf(key)
   if(msg.type==='join') {
@@ -110,6 +110,7 @@ function apply(room,key,msg,now) {
     return true
   }
   if(msg.type!=='guess' || phase!=='guess' || msg.index!==index) throw Error('Round closed')
+  if(msg.match!==undefined && msg.match!==room.start) throw Error('Round closed')
   if(room.guesses[index][id]) throw Error('Already locked')
   const {lat,lng} = msg
   if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)
@@ -117,7 +118,8 @@ function apply(room,key,msg,now) {
   room.guesses[index][id]=[lat,lng]
   if(room.players.every((_,i)=>room.guesses[index][i])) {
     room.reveals ??= {}
-    room.reveals[index]=now
+    // Eligibility uses server receipt time. Review starts when the batch is processed.
+    room.reveals[index]=processed
   }
   return true
 }

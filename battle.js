@@ -31,6 +31,7 @@ const token = sessionStorage.getItem('kg-seat') || crypto.randomUUID()
 sessionStorage.setItem('kg-seat',token)
 const initial = new URLSearchParams(location.search).get('room')
 const error = text => el('error').textContent=text
+let pendingPin=null
 let leaving=false
 let socket, state, map, layers, pin, deadline, retry=0, busy=false
 const send = msg => socket.send(JSON.stringify(msg))
@@ -68,6 +69,7 @@ function connect(msg) {
     if(data.type==='reactionFailed') return burst(null,'⚠️ Try again',2200)
     busy=false
     if(data.error) {
+      pendingPin=null
       if(state) el('duration').value=String(state.seconds)
       error(data.error)
       if(!state) socket.close(1000)
@@ -78,10 +80,15 @@ function connect(msg) {
     retry=0
     sessionStorage.setItem('kg-room',data.code)
     history.replaceState(null,'','?room='+data.code)
+    if(pendingPin) {
+      if(data.phase!=='guess'||data.index!==pendingPin.index||data.match!==pendingPin.match||data.players[data.me].locked) pendingPin=null
+      else busy=true
+    }
     render(data)
   }
   socket.onclose=e=>{
     busy=false
+    pendingPin=null
     if(leaving || e.code===4003 || (e.code===1000 && !state)) return
     if(e.code===4002){
       action.disabled=true
@@ -195,7 +202,8 @@ action.onclick=()=>{
   else if(state.phase==='final') send({type:'rematch',match:state.match,vote:!state.players[state.me].vote})
   else {
     const {lat,lng}=pin.getLatLng()
-    send({type:'guess',index:state.index,lat,lng})
+    pendingPin={type:'guess',match:state.match,index:state.index,lat,lng}
+    send(pendingPin)
     expand(false)
   }
 }

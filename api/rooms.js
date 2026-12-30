@@ -8,15 +8,21 @@ const server = http.createServer((req,res)=>{res.writeHead(426);res.end('WebSock
 const sockets = new WebSocketServer({server,maxPayload:1024})
 const rooms = new Map()
 const local = !process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN
-const path = code=>'rooms-v1/'+code+'.json'
-async function read(code) {
+const {gzipSync,gunzipSync}=require('node:zlib')
+// Binary storage keeps large room snapshots independent of HTTP text compression.
+const path = code=>'rooms-v2/'+code+'.bin'
+async function read(code,verifyVersion=false) {
   if(local) return structuredClone(rooms.get(code))
-  const {get} = await import('@vercel/blob')
+  const {get,head} = await import('@vercel/blob')
+  // Read the canonical version BEFORE the body on retries. Any intervening
+  // write then invalidates ifMatch instead of letting a stale snapshot win.
+  const version=verifyVersion ? (await head(path(code))).etag : null
   const file=await get(path(code),{access:'private',useCache:false})
   if(!file) return null
-  const room=await new Response(file.stream).json()
+  const bytes=Buffer.from(await new Response(file.stream).arrayBuffer())
+  const room=JSON.parse(gunzipSync(bytes).toString('utf8'))
   game.upgrade(room)
-  return {room,etag:file.blob.etag}
+  return {room,etag:version||file.blob.etag}
 }
 async function write(code,room,etag) {
   if(local) {
@@ -26,8 +32,8 @@ async function write(code,room,etag) {
   }
   const {put,BlobPreconditionFailedError}=await import('@vercel/blob')
   try {
-    await put(path(code),JSON.stringify(room),{access:'private',addRandomSuffix:false,
-      allowOverwrite:!!etag,ifMatch:etag,contentType:'application/json'})
+    await put(path(code),gzipSync(JSON.stringify(room)),{access:'private',addRandomSuffix:false,
+      allowOverwrite:!!etag,ifMatch:etag,contentType:'application/octet-stream'})
     return true
   } catch(e) {
     if(e instanceof BlobPreconditionFailedError) return false
@@ -42,9 +48,9 @@ async function sweep() {
     return
   }
   const {list,del}=await import('@vercel/blob')
-  const page=await list({prefix:'rooms-v1/',limit:100,cursor})
+  const page=await list({prefix:'rooms-v',limit:100,cursor})
   cursor=page.hasMore?page.cursor:undefined
-  const stale=page.blobs.filter(b=>Date.now()-new Date(b.uploadedAt).getTime()>3600000)
+  const stale=page.blobs.filter(b=>/^rooms-v[12]\//.test(b.pathname) && Date.now()-new Date(b.uploadedAt).getTime()>3600000)
   if(stale.length) await del(stale.map(b=>b.url))
 }
 function send(ws,data) {
@@ -87,7 +93,51 @@ function serial(code,fn) {
   queues.set(code,tail)
   return task
 }
+// Combine simultaneous locks or votes into one versioned write per instance.
+const batches=new Map()
+function batchAction(ws,msg,received){
+  const code=ws.code
+  return new Promise((resolve,reject)=>{
+    if(!batches.has(code)){
+      const items=[]
+      batches.set(code,items)
+      setTimeout(()=>{
+        batches.delete(code)
+        serial(code,async()=>{
+          for(let attempt=0;attempt<8;attempt++){
+            if(attempt) await delay(50*attempt+Math.random()*100)
+            const saved=await read(code,attempt>=3)
+            if(!saved) throw Error('Room not found')
+            const {room}=saved
+            let changed=false
+            const errors=new Map()
+            for(const item of items){
+              const {ws,msg,received}=item
+              try{
+                const id=room.players.indexOf(ws.key)
+                if(room.connections?.[id]?.connection!==ws.connection) throw Error('Room opened in another tab')
+                if(game.apply(room,ws.key,msg,received,Date.now())) changed=true
+              }catch(e){errors.set(item,e)}
+            }
+            if(changed && !await write(code,room,saved.etag)) continue
+            for(const item of items) if(!errors.has(item)) item.ws.last=null
+            await publish(code,room)
+            for(const item of items){
+              if(errors.has(item)) item.reject(errors.get(item))
+              else item.resolve()
+            }
+            return
+          }
+          throw Error('Room busy. Try again')
+        }).catch(e=>items.forEach(item=>item.reject(e)))
+      },100)
+    }
+    batches.get(code).push({ws,msg,received,resolve,reject})
+  })
+}
 async function handle(ws,msg) {
+  const received=Date.now()
+  if(ws.code && (msg.type==='guess'||msg.type==='rematch')) return batchAction(ws,msg,received)
   const creating=msg.type==='create'
   const joining=creating||msg.type==='join'
   if(joining && ws.code) throw Error('Already in room')
@@ -101,7 +151,7 @@ async function handle(ws,msg) {
   await serial(code,async()=>{
     for(let attempt=0;attempt<8;attempt++) {
       if(attempt) await delay(Math.min(800,50*2**attempt)+Math.random()*100)
-      const saved=await read(code)
+      const saved=await read(code,attempt>0 && !creating)
       if(creating && saved) throw Error('Try creating again')
       if(!creating && !saved) throw Error('Room not found')
       const room=creating ? game.create(key,Date.now(),msg.profile) : saved.room
@@ -124,7 +174,6 @@ async function handle(ws,msg) {
           if(peer!==ws && peer.code===code && peer.key===key) peer.close(4002,'Session moved')
         }
       }
-      if(msg.type==='rematch') ws.last=null
       if(creating) sweep().catch(()=>console.warn('Room cleanup deferred'))
       if(joining) ws.supportsReactions=msg.reactions===true
       ws.key=key

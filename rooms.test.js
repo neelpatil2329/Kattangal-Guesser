@@ -160,3 +160,19 @@ test('rematch retries never toggle a vote, departed seats block voting and stale
   assert.equal(game.view(room,'host',now+11003).players[1].presence,'left')
   assert.throws(()=>game.apply(room,'host',{type:'start'},now+11004))
 })
+
+test('a queued last lock counts at receipt and still leaves eight seconds to review',()=>{
+  const room=game.create('a',0)
+  game.apply(room,'b',{type:'join'},1)
+  game.apply(room,'b',{type:'ready'},2)
+  game.apply(room,'a',{type:'start'},3)
+  const pin={type:'guess',index:0,lat:11.321234567891234,lng:75.93567890123456,match:3}
+  game.apply(room,'a',pin,15000)
+  assert.throws(()=>game.apply(room,'b',{...pin,match:2},16000))
+  game.apply(room,'b',pin,16000,26000)
+  const state=game.view(room,'a',26000)
+  assert.equal(state.phase,'review')
+  assert.equal(state.end,34000)
+  assert.ok(state.players.every(p=>p.rounds[0].pin))
+  assert.equal(game.view(room,'a',34000).phase,'study')
+})
