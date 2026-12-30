@@ -253,3 +253,23 @@ input{accent-color:var(--lime)}
   #entry #join div{flex:1;min-width:0}
   #entry #join label{margin:0}
 }
+
+/* Room actions stay distinct from the home link. */
+.multi header .exit{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:44px;padding:0 16px;border:1.5px solid var(--lime);
+  border-radius:12px;background:#0c3529;color:var(--lime);
+  box-shadow:0 3px 12px #0004;white-space:nowrap;
+  transition:background .15s,color .15s
+}
+.multi header .exit::before{content:"+";font:700 20px/1 Space,sans-serif}
+.multi header .exit.leave{background:#421f26;color:#ffb4b4;border-color:#ff8989}
+.multi header .exit.leave::before{content:"↗";font:700 17px/1 system-ui}
+.multi header .exit:hover{background:var(--lime);color:#06191c}
+.multi header .exit.leave:hover{background:#ffb4b4;color:#35131a}
+.multi header .exit:focus-visible{outline:3px solid white;outline-offset:3px}
+@media(max-width:420px),(max-height:480px){
+  .multi header .exit{font-size:13px;padding:0 10px;gap:4px;min-height:38px}
+  .multi header a:first-child{font-size:16px}
+}
+@media(max-height:380px){.multi header{padding:3px 0}.multi header .exit{min-height:32px}}

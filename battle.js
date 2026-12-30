@@ -282,6 +282,7 @@ function render(data) {
   const notice=el('notice')
   if(notice.textContent!==message) notice.textContent=message
   notice.hidden=!message
+  el('exit').classList.toggle('leave',!left.length)
   el('exit').textContent=left.length?'New room':'Leave room'
   reactions.hidden=!['study','guess','review'].includes(phase)
   if(reactions.hidden || (changed && phase==='study')) bursts.replaceChildren()
