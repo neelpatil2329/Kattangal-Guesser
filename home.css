@@ -102,6 +102,7 @@ nav a.battle:hover{background:#17463e;border-color:var(--green)}
 dialog p{font-size:16px;margin:12px 0}
 
 .landscape{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#breeze{position:absolute;inset:0;width:100%;height:100%}
 .landscape::before{
   content:"";position:absolute;inset:-2%;
   background:linear-gradient(90deg,#010e12ab,transparent 75%),linear-gradient(0deg,#011015b3,transparent 35%),url(hills.png) center/cover
@@ -119,16 +120,14 @@ dialog p{font-size:16px;margin:12px 0}
 }
 @media(max-height:500px) and (min-width:550px){.trail{display:none}}
 @media(prefers-reduced-motion:no-preference){
-  .landscape::before{animation:pan-hills 22s ease-in-out infinite alternate}
   .traveller{display:block;offset-path:path("M38 252 C98 203 204 274 205 204 S95 155 136 111 S282 153 362 65");animation:follow-road 6s ease-in-out infinite}
   .flag{animation:pin-drop 6s ease-in-out infinite}
   .echo{animation:pin-echo 6s ease-out infinite;transform-origin:0 0}
-  .paused .landscape::before,.paused .trail *{animation-play-state:paused}
+  .paused .trail *{animation-play-state:paused}
   nav a{animation:mode-arrive .38s ease-out backwards}
   nav a:nth-child(2){animation-delay:.07s}
   nav a:nth-child(3){animation-delay:.14s}
   nav a:nth-child(4){animation-delay:.21s}
-  @keyframes pan-hills{from{transform:translateX(-1%)}to{transform:translateX(1%)}}
   @keyframes follow-road{0%,8%{offset-distance:0%;opacity:0}14%,67%{opacity:1}72%,100%{offset-distance:100%;opacity:0}}
   @keyframes pin-drop{0%,61%,76%,100%{transform:translateY(0)}68%{transform:translateY(-13px)}72%{transform:translateY(1px)}}
   @keyframes pin-echo{0%,71%{transform:scale(.15);opacity:0}73%{opacity:1}95%,100%{transform:scale(1.9);opacity:0}}
