@@ -185,7 +185,7 @@ function updateAction() {
       enabled=pin && !self.locked && Date.now()<deadline
       label=self.locked?'Guess locked':'Lock guess'
       break
-    default: label=state.phase==='study'?'Study the orange dot':'Round complete'
+    default: label=state.phase==='study'?(state.photo?'Study the photo':'Study the orange dot'):'Round complete'
   }
   if(['lobby','final'].includes(state.phase) && state.players.some(p=>p.presence && p.presence!=='online')){
     enabled=false
@@ -262,6 +262,12 @@ function review(index) {
   standings(index)
   Array.from(el('history').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
 }
+function showPhoto(open){
+  el('clue').hidden=!open
+  el('swap').textContent=open?'View map':'View photo'
+}
+el('swap').onclick=()=>showPhoto(el('clue').hidden)
+el('scene').onerror=()=>{el('hint').textContent='Photo unavailable. The library may have changed.'}
 function render(data) {
   const changed=state?.phase!==data.phase || state?.index!==data.index
   state=data
@@ -305,7 +311,20 @@ function render(data) {
     const hints={lobby:'Share the code with friends. The first player is the host.',study:'Remember the roads around the orange dot.',guess:'Tap to move your pin. Lock it before time runs out.',review:'Orange marks the target. Colours match the players.'}
     el('title').textContent=titles[phase]||'Final scores'
     el('hint').textContent=hints[phase]||'Choose a round below to review the pins.'
-    if(phase==='study') {
+    el('swap').hidden=!data.photo||phase!=='guess'
+    showPhoto(!!data.photo && phase==='study')
+    if(data.photo){
+      const url='/api/photos?photo='+data.photo
+      if(el('scene').getAttribute('src')!==url){
+        el('scene').onload=()=>{el('clue').scrollLeft=(el('clue').scrollWidth-el('clue').clientWidth)/2}
+        el('scene').src=url
+      }
+      if(phase==='study'){
+        el('title').textContent='Study the photo'
+        el('hint').textContent='Scroll across the scene. The map opens when the countdown ends.'
+      }
+    }
+    if(phase==='study'&&!data.photo) {
       map.invalidateSize()
       map.setView(data.target,17,{animate:false})
       dot(data.target,'#f97316')

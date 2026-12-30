@@ -57,7 +57,7 @@ function disconnect(room,key,connection,now,left=false) {
   room.profiles[id].vote=false
   return true
 }
-function apply(room,key,msg,now,processed=now) {
+function apply(room,key,msg,now,processed=now,photos=[]) {
   const {phase,index} = stage(room,now)
   const id = room.players.indexOf(key)
   if(msg.type==='join') {
@@ -93,7 +93,7 @@ function apply(room,key,msg,now,processed=now) {
     if(room.profiles[id].vote===vote) return false
     room.profiles[id].vote=vote
     if(room.profiles.every(p=>p.vote)) {
-      Object.assign(room,{start:null,guesses:[],targets:[],reveals:{},reactions:{},expires:now+1200000})
+      Object.assign(room,{start:null,photos:[],guesses:[],targets:[],reveals:{},reactions:{},expires:now+1200000})
       room.profiles.forEach(p=>{p.vote=false;p.ready=true})
     }
     return true
@@ -105,7 +105,8 @@ function apply(room,key,msg,now,processed=now) {
     if(!room.profiles.every(p=>p.ready)) throw Error('Waiting for ready players')
     room.start=now
     room.expires=now+900000
-    room.targets=chooseFive([...town,...campus])
+    room.photos=photos.map(p=>p.image)
+    room.targets=photos.length===5?photos.map(p=>p.target):chooseFive([...town,...campus])
     room.guesses=room.targets.map(()=>({}))
     return true
   }
@@ -137,7 +138,8 @@ function view(room,key,now) {
     const locked = !!room.guesses[index]?.[id]
     return {id,...room.profiles[id],presence:presence(room,id,now),locked,rounds,total:rounds.reduce((n,r)=>n+r.score,0)}
   })
-  return {phase,index,end,me,players,match:room.start,seconds:room.seconds,now,target:phase==='study'||reveal ? room.targets[index] : undefined,
+  return {phase,index,end,me,players,match:room.start,seconds:room.seconds,now,photo:phase==='study'||phase==='guess'?room.photos?.[index]:undefined,
+    target:(phase==='study'&&!room.photos?.length)||reveal ? room.targets[index] : undefined,
     targets:phase==='final' ? room.targets : undefined}
 }
 // Old rooms used fixed labels and allowed the host to start immediately.

@@ -148,6 +148,8 @@ async function handle(ws,msg) {
     ws.account=await accounts.identify(ws.authCookie)
     ws.authCookie=null
   }
+  const library=require('../library')
+  const photos=msg.type==='start'&&!local?library.select(await library.published()):[]
   await serial(code,async()=>{
     for(let attempt=0;attempt<8;attempt++) {
       if(attempt) await delay(Math.min(800,50*2**attempt)+Math.random()*100)
@@ -159,7 +161,7 @@ async function handle(ws,msg) {
       if(!joining && seat && seat.connection!==ws.connection) throw Error('Room opened in another tab')
       const leaving=msg.type==='leave'
       const changed=leaving ? game.disconnect(room,key,ws.connection,Date.now(),msg.explicit)
-        : creating || game.apply(room,key,msg,Date.now())
+        : creating || game.apply(room,key,msg,Date.now(),Date.now(),photos)
       if(leaving && !changed) return
       if(joining) game.connect(room,key,ws.connection)
       if(changed && joining && ws.account){

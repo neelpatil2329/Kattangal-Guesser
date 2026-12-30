@@ -70,7 +70,7 @@ return async(req,res)=>{
         await put(photo(image),bytes,{...options,contentType:'image/jpeg'})
       }
       if(!image) return error(400,'Choose a photo.')
-      const item={id:old?.id||randomUUID(),version:randomUUID(),image,title:title.trim(),area,difficulty,lat,lng}
+      const item={published:data.published===true,id:old?.id||randomUUID(),version:randomUUID(),image,title:title.trim(),area,difficulty,lat,lng}
       if(old) items[items.indexOf(old)]=item
       else items.unshift(item)
     }

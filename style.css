@@ -273,3 +273,6 @@ input{accent-color:var(--lime)}
   .multi header a:first-child{font-size:16px}
 }
 @media(max-height:380px){.multi header{padding:3px 0}.multi header .exit{min-height:32px}}
+#clue{position:absolute;inset:0;overflow:auto;z-index:480;background:#071517;display:flex;justify-content:safe center}
+#scene{height:100%;max-width:none;flex:none}
+#swap{position:absolute;z-index:501;left:12px;bottom:28px;font-size:14px}

@@ -84,6 +84,10 @@ image.onload=()=>{
 }
 image.onerror=()=>{
   if(mode!=='preview'){
+    if(chosen[rounds.length]?.version){
+      alert('This photo is unavailable. Please start a new game.')
+      return location.replace('viewer.html')
+    }
     alert('One of these photos could not be opened. Choose a set of JPEG, PNG or WebP files.')
     location.replace('viewer.html')
     return
@@ -141,7 +145,34 @@ const confirmPin=byId('confirm')
 const heading=byId('heading')
 const positionText=byId('position')
 let photos=[], chosen=[], rounds=[], cursor=0
-byId('pack').onclick=()=>byId('setup').showModal()
+async function libraryGame(play=false){
+  const status=byId('availability')
+  const button=byId('online')
+  button.hidden=true
+  if(!byId('setup').open) byId('setup').showModal()
+  try{
+    const response=await fetch('/api/photos')
+    if(!response.ok) throw Error()
+    const {rounds:ids}=await response.json()
+    if(ids.length<5){
+      status.textContent='Online games unlock at five published spots. Try a local game below.'
+      return
+    }
+    if(!window.L) throw Error()
+    status.textContent='Explore five published photos from Kattangal and campus.'
+    button.hidden=false
+    button.onclick=()=>{
+      photos=ids.map(version=>({version}))
+      byId('setup').close()
+      byId('choose').hidden=byId('pack').hidden=true
+      confirmPin.hidden=false
+      startGame()
+    }
+    if(play && byId('setup').open) button.click()
+  }catch{status.textContent='Online game unavailable. Check your connection and try again.'}
+}
+byId('pack').onclick=()=>libraryGame()
+if(location.search==='?play') libraryGame(true)
 byId('select').onclick=()=>byId('set').click()
 byId('set').onchange=e=>{
   const files=[...e.target.files]
@@ -162,9 +193,9 @@ byId('set').onchange=e=>{
 function loadPhoto(photo){
   loaded=false
   if(currentURL) URL.revokeObjectURL(currentURL)
-  currentURL=URL.createObjectURL(photo.file)
+  currentURL=photo.version?null:URL.createObjectURL(photo.file)
   image.alt='Location photograph'
-  image.src=currentURL
+  image.src=photo.version?'/api/photos?photo='+photo.version:currentURL
   byId('status').textContent='Loading photo…'
   if(byId('mapBox').hidden) toggle.click()
   overlays.clearLayers()
@@ -178,7 +209,8 @@ function loadPhoto(photo){
     heading.textContent='Round '+(rounds.length+1)+' / 5 · '+total().toLocaleString()+' pts'
     positionText.textContent='Tap the map to place or move your pin.'
     confirmPin.textContent='Confirm guess'
-    map.fitBounds(photos.map(p=>p.target),{padding:[30,30],maxZoom:15,animate:false})
+    if(photo.version) map.setView([11.32,75.937],15,{animate:false})
+    else map.fitBounds(photos.map(p=>p.target),{padding:[30,30],maxZoom:15,animate:false})
   }
   if(innerWidth<=760 || mode==='guess') toggle.click()
 }
@@ -198,8 +230,8 @@ function summarize(){
   }))
   byId('results').showModal()
 }
-byId('again').onclick=()=>{byId('results').close();startGame()}
-confirmPin.onclick=()=>{
+byId('again').onclick=()=>{byId('results').close();if(photos[0].version) location.replace('viewer.html?play');else startGame()}
+confirmPin.onclick=async()=>{
   if(mode==='ready') return startGame()
   if(mode==='review'){
     if(rounds.length===5) return summarize()
@@ -228,7 +260,23 @@ confirmPin.onclick=()=>{
   }
   if(mode!=='guess') return
   mode='review'
-  const target=chosen[rounds.length].target
+  const photo=chosen[rounds.length]
+  let target=photo.target
+  if(photo.version){
+    confirmPin.disabled=true
+    try{
+      const response=await fetch('/api/photos',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({version:photo.version,lat,lng})})
+      if(!response.ok) throw Error()
+      const answer=await response.json()
+      target=answer.target
+      photo.title=answer.title
+    }catch{
+      mode='guess'
+      positionText.textContent='Cannot check this photo. Retry or reload if the library changed.'
+      return
+    }finally{confirmPin.disabled=false}
+  }
   const distance=distanceMetres(target,guess)
   const score=points(distance)
   rounds.push({distance,score})
@@ -236,7 +284,7 @@ confirmPin.onclick=()=>{
   L.circleMarker(target,{color:'#fff',fillColor:'#ed5221',fillOpacity:1,radius:8}).addTo(overlays)
   map.fitBounds(line.getBounds(),{padding:[32,32],maxZoom:18,animate:false})
   heading.textContent='+'+score.toLocaleString()+' pts'
-  byId('status').textContent='Blue is your pin. Orange is the camera position.'
+  byId('status').textContent=(photo.title?photo.title+' · ':'')+'Blue is your pin. Orange is the camera position.'
   positionText.textContent=Math.round(distance)+' m away · '+total().toLocaleString()+' pts total'
   confirmPin.textContent=rounds.length===5?'See results':'Next photo'
 }

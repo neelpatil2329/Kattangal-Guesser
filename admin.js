@@ -42,16 +42,17 @@ function edit(item){
   el('heading').textContent=item?'Edit location':'New location'
   el('remove').hidden=!item
   el('file').required=!item
+  el("published").checked=item?.published===true
   if(pin){pin.remove();pin=null}
   if(item){
     for(const k of ['title','area','difficulty','lat','lng']) el(k).value=item[k]
     place(item.lat,item.lng,true)
   }
   preview()
-  el('count').textContent=items.length+' saved'
+  el('count').textContent=items.filter(i=>i.published).length+' live · '+items.length+' saved'
   el('list').replaceChildren(...items.map(entry=>{
     const button=document.createElement('button')
-    button.textContent=entry.title+' · '+entry.area+' / '+entry.difficulty
+    button.textContent=(entry.published?'Live · ':'Draft · ')+entry.title+' · '+entry.area+' / '+entry.difficulty
     button.setAttribute('aria-pressed',String(entry===item))
     button.onclick=()=>edit(entry)
     return button
@@ -80,6 +81,7 @@ async function change(action){
   document.querySelector('aside').inert=true
   try{
     if(action==='save'){
+      data.published=el('published').checked
       for(const k of ['title','area','difficulty']) data[k]=el(k).value
       for(const k of ['lat','lng']) data[k]=el(k).valueAsNumber
       if(el('file').files.length) data.jpeg=await compress(el('file').files[0])
@@ -87,7 +89,7 @@ async function change(action){
     const result=await request(data)
     items=result.items
     edit(action==='delete'?undefined:current?items.find(i=>i.id===current.id):items[0])
-    el('feedback').textContent=result.warning||(action==='delete'?'Location deleted.':'Saved privately.')
+    el('feedback').textContent=result.warning||(action==='delete'?'Location deleted.':data.published?'Published.':'Saved privately.')
   }catch(e){el('feedback').textContent=e.message}
   finally{el('fields').disabled=false;document.querySelector('aside').inert=false}
 }
@@ -96,7 +98,7 @@ el('remove').onclick=()=>{if(current && confirm('Delete '+current.title+' and it
 request().then(result=>{
   items=result.items
   el('studio').hidden=false
-  el('message').textContent='Private drafts · These photos stay out of live games.'
+  el('message').textContent='Publish five different spots to unlock photo games. Unpublishing or replacing a photo can interrupt active games.'
   if(window.L){
     map=L.map('map').setView([11.32,75.93],15)
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map)
