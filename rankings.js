@@ -29,6 +29,9 @@ function project(rows,user){
   const {revision,listed,games,best,wins,weekly}=user.stats.battle
   if(!revision || rows[key]?.revision>=revision) return false
   rows[key]=listed?{revision,name:user.name,games,best,wins,weekly}:{revision}
+  if(user.dailyListed && user.daily?.rounds.length===5){
+    rows[key].daily={date:user.daily.date,name:user.name,score:user.daily.score}
+  }
   return true
 }
 async function sync(user){

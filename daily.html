@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily challenge · KattangalGuessr</title>
+<link rel="stylesheet" href="profile.css">
+<link rel="stylesheet" href="leaderboard.css">
+<script defer src="daily-page.js"></script>
+</head><body>
+<header><a href="index.html">‹ Kattangal<span>Guessr</span></a><a href="profile.html">My profile ↗</a></header>
+<main><section>
+<small id="date">FIVE SHARED PHOTOS</small>
+<h1>Daily challenge</h1>
+<p>One attempt per account. Each locked pin is saved. A new set opens at midnight IST.</p>
+<article id="progress" role="status">Checking today’s challenge…</article>
+<nav><a id="start" class="go" hidden href="viewer.html?daily">Play today</a><a href="leaderboard.html">Multiplayer ranks</a></nav>
+<div id="sharing" hidden>
+<p>Joining shows your username and completed score on the daily board each day until you leave. Multiplayer visibility is separate.</p>
+<button id="visibility">Join daily board</button>
+</div>
+<p id="status" role="status"></p>
+<h2>Today’s leaderboard</h2>
+<p id="empty">Loading scores…</p>
+<table hidden aria-label="Daily challenge scores"><thead><tr><th>Rank</th><th>Player</th><th>Points</th></tr></thead><tbody></tbody></table>
+</section></main></body></html>

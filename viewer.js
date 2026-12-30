@@ -84,6 +84,7 @@ image.onload=()=>{
 }
 image.onerror=()=>{
   if(mode!=='preview'){
+    if(location.search==='?daily') return location.replace('daily.html')
     if(chosen[rounds.length]?.version){
       alert('This photo is unavailable. Please start a new game.')
       return location.replace('viewer.html')
@@ -141,6 +142,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && !byId('mapBox').hidden) toggle.click()
 })
 
+const isDaily=location.search==='?daily'
+let dailyDate
 const confirmPin=byId('confirm')
 const heading=byId('heading')
 const positionText=byId('position')
@@ -173,6 +176,28 @@ async function libraryGame(play=false){
 }
 byId('pack').onclick=()=>libraryGame()
 if(location.search==='?play') libraryGame(true)
+if(isDaily){
+  byId('choose').hidden=byId('pack').hidden=true
+  document.querySelector('header a').href='daily.html'
+  document.querySelector('#results a').href='daily.html'
+  byId('again').hidden=true
+  document.querySelector('#results a').textContent='Daily leaderboard ↗'
+  heading.textContent='Daily challenge'
+  document.title='Daily challenge · KattangalGuessr'
+  window.addEventListener('load',async()=>{
+    try{
+      const response=await fetch('/api/daily')
+      const state=await response.json()
+      if(!response.ok || !state.image || !state.player || !window.L) throw Error()
+      dailyDate=state.date
+      rounds=state.player.rounds
+      chosen[rounds.length]={version:state.image}
+      confirmPin.hidden=false
+      mode='guess'
+      loadPhoto(chosen[rounds.length])
+    }catch{location.replace('daily.html')}
+  })
+}
 byId('select').onclick=()=>byId('set').click()
 byId('set').onchange=e=>{
   const files=[...e.target.files]
@@ -206,7 +231,7 @@ function loadPhoto(photo){
     positionText.textContent=photo.file.name+' · Tap the camera position.'
     confirmPin.textContent='Save location'
   } else {
-    heading.textContent='Round '+(rounds.length+1)+' / 5 · '+total().toLocaleString()+' pts'
+    heading.textContent=(isDaily?'Daily · ':'Round ')+(rounds.length+1)+' / 5 · '+total().toLocaleString()+' pts'
     positionText.textContent='Tap the map to place or move your pin.'
     confirmPin.textContent='Confirm guess'
     if(photo.version) map.setView([11.32,75.937],15,{animate:false})
@@ -261,24 +286,33 @@ confirmPin.onclick=async()=>{
   if(mode!=='guess') return
   mode='review'
   const photo=chosen[rounds.length]
-  let target=photo.target
+  let target=photo.target,verified
   if(photo.version){
     confirmPin.disabled=true
     try{
-      const response=await fetch('/api/photos',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({version:photo.version,lat,lng})})
+      const body=isDaily?{action:'guess',date:dailyDate,index:rounds.length,lat,lng}:{version:photo.version,lat,lng}
+      const response=await fetch(isDaily?'/api/daily':'/api/photos',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(body)})
       if(!response.ok) throw Error()
       const answer=await response.json()
+      if(isDaily){
+        verified=answer.player.rounds[rounds.length]
+        if(answer.image) chosen[rounds.length+1]={version:answer.image}
+      }
       target=answer.target
       photo.title=answer.title
     }catch{
+      if(isDaily){
+        alert('Could not confirm the pin. Check your saved progress on the daily page.')
+        return location.replace('daily.html')
+      }
       mode='guess'
       positionText.textContent='Cannot check this photo. Retry or reload if the library changed.'
       return
     }finally{confirmPin.disabled=false}
   }
-  const distance=distanceMetres(target,guess)
-  const score=points(distance)
+  const distance=verified?.distance??distanceMetres(target,guess)
+  const score=verified?.score??points(distance)
   rounds.push({distance,score})
   const line=L.polyline([guess,target],{color:'#173931',dashArray:'6 7'}).addTo(overlays)
   L.circleMarker(target,{color:'#fff',fillColor:'#ed5221',fillOpacity:1,radius:8}).addTo(overlays)

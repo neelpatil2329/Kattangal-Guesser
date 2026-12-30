@@ -38,6 +38,7 @@ async function passwordKey(password,salt){
   return derive(password,salt,64,{N:32768,r:8,p:3,maxmem:64*1024*1024})
 }
 function session(cookie=''){
+  if(typeof cookie!=='string') return null
   const value=cookie.split(/;\s*/).find(v=>v.startsWith(cookieName+'='))?.split('=')[1]
   if(!/^[a-f0-9]{64}\.[a-f0-9]{64}$/.test(value)) return null
   const [id,secret]=value.split('.')
@@ -96,6 +97,32 @@ function service(store=storage,sync=rankings.sync){
     })
     if(user?.uid===account.uid && user.stats.battle.listed) await sync(user)
   }
+  async function daily(header,date,set,body){
+    const s=session(header)
+    if(!s && !body) return null
+    if(!s) fail(401,'Please sign in.')
+    const user=await edit(s.id,data=>{
+      if(!allowed(data,s)){
+        if(body) fail(401,'Please sign in again.')
+        return
+      }
+      if(!body) return
+      if(body.action==='visibility' && typeof body.listed==='boolean'){
+        data.dailyListed=body.listed
+      }else if(body.action==='guess'){
+        require('./daily').submit(data,date,set,body,fail)
+        if(data.daily.rounds.length<5) return data
+      }else fail(400,'Invalid action.')
+      const stats=data.stats.battle
+      stats.everListed=!!(stats.everListed||data.dailyListed)
+      stats.revision=(stats.revision||0)+1
+      return data
+    })
+    if(!allowed(user,s)) return null
+    const progress=user.daily?.date===date?user.daily:{rounds:[],score:0}
+    if(body?.action==='visibility'||(progress.rounds.length===5 && user.dailyListed)) await sync(user)
+    return {name:user.name,listed:!!user.dailyListed,rounds:progress.rounds,score:progress.score}
+  }
   async function request(body,header){
     const {action,name,password,avatar}=body
     if(action==='register'||action==='login'){
@@ -137,6 +164,7 @@ function service(store=storage,sync=rankings.sync){
       if(body.confirm!==snapshot.data.name) fail(400,'Enter your username exactly to confirm.')
       const stats=snapshot.data.stats.battle
       if(stats.everListed){
+        snapshot.data.dailyListed=false
         stats.listed=false
         stats.revision++
         await sync(snapshot.data)
@@ -172,6 +200,6 @@ function service(store=storage,sync=rankings.sync){
     if(action==='ranking') await sync(data)
     return action==='logout'?{user:null,cookie:cookie('',0)}:{user:publicData(data)}
   }
-  return {identify,request,battle}
+  return {identify,request,battle,daily}
 }
 module.exports={...service(),service,AccountError,publicData}
