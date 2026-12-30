@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KattangalGuessr</title>
 <link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="polish.css">
 </head>
 <body>
 <header>
@@ -24,24 +25,28 @@ KATTANGAL · KERALA
 </svg>
 </a></header>
 <main>
-<div class="mode">Map practice</div>
+<div class="mode">Location guessing game</div>
 <h1>Kattangal<span>Guessr</span></h1>
 <p>How well do you know Kattangal?</p>
-<nav>
-<a href="play.html">Start Game <span aria-hidden="true">→</span></a>
-<a class="battle" href="battle.html">Multiplayer</a>
-<a class="battle" href="daily.html">Daily challenge</a>
-<button id="help">How to Play</button>
-</nav><a class="preview" href="viewer.html?play">Play photo game &amp; preview panoramas ↗</a>
+<nav aria-label="Game modes">
+<a href="play.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Map practice</a>
+<a class="battle" href="battle.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21v-2q0-5 8-5t8 5v2M18 5q5 3 0 6m2 4q3 1 3 5"/></svg>Multiplayer</a>
+<a class="battle" href="viewer.html?play"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M17 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg>Photo game</a>
+<a class="battle" href="daily.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M9 15l2 2 4-4"/></svg>Daily challenge</a>
+</nav>
+<button id="help">How to play <span aria-hidden="true">↗</span></button>
 </main>
 <footer>5 rounds <b>✦</b> 25,000 points <b>✦</b> Optional timer</footer>
 <dialog aria-labelledby="instructions">
 <h2 id="instructions">How to play</h2>
+<p><strong>Map practice</strong></p>
 <ol>
 <li>Pick an area and optional timer under Game modes. Memorize the orange dot. Look for roads and landmarks nearby.</li>
 <li>Choose <strong>Hide target</strong>. Tap the map to place your blue pin. Tap again to move it.</li>
 <li>Confirm your guess. When time runs out your last pin counts, or zero points without a pin. A perfect hit earns 5,000 points. Every 250 metres halves your score.</li>
-</ol><p>Multiplayer gives everyone 10 seconds to study and a host-selected time limit to lock a pin. Unconfirmed pins score zero.</p>
+</ol><p><strong>Photo game</strong> lets you explore a scene and mark where it was taken. Open the game to preview your own photos, too.</p>
+<p><strong>Daily challenge</strong> gives signed-in players one shared set of five photos each day. Locked pins are saved until midnight IST.</p>
+<p><strong>Multiplayer</strong> gives everyone 10 seconds to study and a host-selected time limit to lock a pin. Unconfirmed pins score zero.</p>
 <form method="dialog"><button>Got it</button></form>
 </dialog>
 <script>

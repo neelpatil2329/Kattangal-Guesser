@@ -355,6 +355,7 @@ function clock() {
   const length=state.phase==='guess'?state.seconds:state.phase==='study'?10:8
   el('timer').value=Math.max(0,(deadline-Date.now())/(length*1000))
   el('timer').classList.toggle('urgent',left<=5)
+  el('clock').classList.toggle('urgent',state.phase==='guess' && left<=5)
   if(!left && state.phase==='guess') action.disabled=true
 }
 setInterval(clock,200)

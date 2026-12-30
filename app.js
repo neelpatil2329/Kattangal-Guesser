@@ -20,6 +20,9 @@ function practice() {
   const total = () => results.reduce((sum,r) => sum+r.score,0)
   function show(state,title,hint,details,label) {
     phase = state
+    ui('clock').classList.remove('urgent')
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches && ui('title').animate)
+      ui('title').animate([{opacity:.4,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:200})
     ui('title').textContent = title
     ui('hint').textContent = hint
     ui('details').textContent = details
@@ -168,6 +171,7 @@ function practice() {
   }
   function tick() {
     const left = Math.ceil((deadline-Date.now())/1000)
+    ui('clock').classList.toggle('urgent',left<=5)
     if (left <= 0) finish(true)
     else ui('clock').textContent = left+' s'
   }

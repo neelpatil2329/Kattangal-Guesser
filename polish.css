@@ -1,0 +1,67 @@
+/* Shared interactions keep controls in place when the game board expands. */
+:where(button,a,input,select,summary,[tabindex]):focus-visible{
+  outline:3px solid #b5ffbc;outline-offset:3px
+}
+:where(button,a,select,input){touch-action:manipulation}
+dialog{max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+#clock,#total,#score,td{font-variant-numeric:tabular-nums}
+#clock.urgent{color:#ffb184}
+#progress i.active{box-shadow:0 0 10px #76ff883d}
+#swap{min-height:44px;background:#092427;color:#76ff88;border-color:#76ff88}
+#online{background:#76ff88;color:#051619}
+#breakdown p{padding-bottom:8px;border-bottom:1px solid #ffffff21}
+#stats article,#personal,#entry,main>section:only-child{box-shadow:0 12px 34px #00101233}
+#ranking{flex:1;min-width:0}
+#history .record{gap:12px;flex-wrap:wrap}
+#history .record b{white-space:normal}
+@media(hover:hover){
+  tbody tr:hover{background:#76ff8810}
+  #list button:hover,#tools button:hover,#entry button:hover:enabled{border-color:#76ff88}
+}
+@media(prefers-reduced-motion:no-preference){
+  button,nav a,select{transition:background-color .16s,border-color .16s,box-shadow .16s,filter .16s,transform .16s}
+  button:active:enabled,nav a:active{scale:.98}
+  dialog[open],#entry,#dashboard,#auth,main>section:only-child,#mapBox:not([hidden]),#clue:not([hidden]){
+    animation:kg-appear .22s ease-out
+  }
+  #progress i.active:last-of-type,#personal,tbody tr{animation:kg-appear .18s ease-out}
+  #clock{transition:color .2s}
+  @keyframes kg-appear{from{opacity:.35;translate:0 5px}to{opacity:1;translate:0 0}}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  nav a:hover,header a:hover,#help:hover{transform:none}
+}
+@media(max-width:480px){
+  #ranking{font-size:14px;padding:11px 4px}
+  #history .record{gap:5px}
+  #entry input,#editor input,#editor select{font-size:16px}
+  #tools button{padding-inline:9px}
+  #settings{min-height:42px}
+  #progress{margin-bottom:8px}
+}
+@media(max-height:680px) and (max-width:740px){
+  body:not(.multi) main:has(.board) section{padding:12px 15px}
+  body:not(.multi) #title{font-size:26px;margin-top:6px}
+  body:not(.multi) #hint,body:not(.multi) #details{font-size:14px;margin:6px 0}
+  body:not(.multi) #action{padding:12px}
+  body:not(.multi) .board{min-height:38svh}
+}
+@media(max-height:500px) and (min-width:550px){
+  body:not(.multi) main:has(.board){display:grid;grid-template-columns:42% 1fr}
+  body:not(.multi) main:has(.board) section{padding:12px}
+  body:not(.multi) .board{min-height:72svh}
+  body:not(.multi) #title{font-size:23px;margin-top:4px}
+  body:not(.multi) .stats{font-size:11px}
+  body:not(.multi) #hint,body:not(.multi) #details{font-size:13px;margin:4px 0}
+  #panel{max-height:94dvh;left:auto;width:min(48vw,410px)}
+  #mapBox{width:100%}
+  #position{font-size:12px;margin-top:3px}
+  #tools{bottom:var(--pad)}
+}
+#entry #join div{display:grid;grid-template-columns:minmax(0,1fr) auto}
+#entry #join button{min-height:40px}
+@media(max-height:520px) and (orientation:landscape){
+  #entry #join div{margin:0}
+  #entry #join label{width:auto}
+}

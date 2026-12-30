@@ -35,7 +35,7 @@ header,footer,.mode,nav,a{display:flex;align-items:center;gap:15px}
 header,.mode,footer{font:700 13px "Space Grotesk",sans-serif;letter-spacing:.14em;text-transform:uppercase}
 svg,b,h1 span,.mode{color:var(--green)}
 .mode:before{content:"";width:32px;height:2px;background:currentColor}
-main{padding:50px 0;animation:enter .6s ease-out}
+main{padding:clamp(16px,4svh,50px) 0;animation:enter .4s ease-out}
 h1{font:900 clamp(58px,9vw,150px)/.95 Outfit,system-ui,sans-serif;letter-spacing:-.052em;margin:.18em 0}
 h1 span{display:block}
 p{font-size:clamp(17px,1.6vw,25px);color:#e5f2ed;margin:1.4em 0 1.8em}
@@ -66,6 +66,37 @@ form button{width:100%}
 @media(prefers-reduced-motion:reduce){main{animation:none}button,a{transition:none}}
 
 a.battle{background:#102d2acc;border:1px solid var(--green);color:var(--green);box-shadow:none}
-nav{flex-wrap:wrap}
+nav{display:grid;grid-template-columns:1fr 1fr;width:min(100%,460px);gap:12px}
+nav a{padding:0 18px;gap:12px;justify-content:flex-start}
+nav svg{color:inherit;flex:none}
+nav a.battle{background:#082427ec;border-color:#b1fbd15c;color:white}
+nav a.battle svg{color:var(--green)}
+nav a.battle:hover{background:#17463e;border-color:var(--green)}
+#help{padding:0 2px;min-height:44px;margin-top:8px;font-size:15px;background:none;border:none;color:#e3f5ef}
+#help span{color:var(--green)}
+#help:hover{color:var(--green)}
+@media(max-width:500px){
+  nav{gap:8px}
+  nav a{padding:0 8px;gap:7px;min-height:54px;font-size:clamp(12px,3.5vw,16px)}
+  nav svg{width:17px}
+  body{padding-block:3svh}
+  footer{letter-spacing:.02em;gap:5px}
+  p{margin:1em 0 1.4em}
+}
+@media(max-height:740px) and (min-width:701px){
+  body{padding-block:3svh}
+  h1{font-size:min(9vw,14svh)}
+  p{margin:.8em 0 1em}
+}
+@media(max-height:500px) and (min-width:550px){
+  body{padding:10px 4vw}
+  main{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px 16px;padding:10px 0}
+  .mode,h1,main p{grid-column:1;margin:0}
+  h1{font-size:min(8vw,17svh)}
+  nav{grid-area:1/2/4/3;gap:6px}
+  nav a{font-size:13px;min-height:48px;padding:0 6px;justify-content:center}
+  nav svg{display:none}
+  #help{grid-column:2;margin:0}
+  footer{justify-content:center}
+}
 dialog p{font-size:16px;margin:12px 0}
-a.preview{display:inline-flex;background:none;box-shadow:none;border:none;padding:0;color:#d0eae1;font-size:15px;text-decoration:underline;text-underline-offset:5px}

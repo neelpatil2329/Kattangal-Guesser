@@ -1,6 +1,8 @@
 const assert = require('node:assert/strict')
 const elements = {}
+global.matchMedia=()=>({matches:true})
 const element = () => ({
+  classList:{toggle(){},remove(){}},
   setAttribute(k,v){this[k]=v}, replaceChildren(...items){this.items=items},
   scrollIntoView(){}, close(){}, showModal(){}
 })
