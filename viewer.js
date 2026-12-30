@@ -73,9 +73,21 @@ byId('reset').onclick=reset
 window.addEventListener('resize',reset)
 image.onload=()=>{
   reset()
+  if(mode!=='preview'){
+    loaded=true
+    image.style.visibility='visible'
+    byId('confirm').disabled=!pin
+    byId('status').textContent=mode==='setup'?'Mark the camera position on the map.':'Explore the photo, then place your pin.'
+    return
+  }
   byId('status').textContent=currentURL?'Local photo · Only visible on this device.':'Sample illustration · Drag to explore. Pinch or scroll to zoom.'
 }
 image.onerror=()=>{
+  if(mode!=='preview'){
+    alert('One of these photos could not be opened. Choose a set of JPEG, PNG or WebP files.')
+    location.replace('viewer.html')
+    return
+  }
   if(currentURL) {
     URL.revokeObjectURL(currentURL)
     currentURL=null
@@ -95,7 +107,7 @@ byId('file').onchange=e=>{
   image.src=currentURL
   e.target.value=''
 }
-let map, pin
+let map, pin, overlays, mode='preview', loaded=false
 const toggle=byId('toggle')
 toggle.onclick=()=>{
   const box=byId('mapBox')
@@ -112,12 +124,119 @@ toggle.onclick=()=>{
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
     attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',maxZoom:19
   }).addTo(map)
+  overlays=L.layerGroup().addTo(map)
   map.on('click',e=>{
+    if(mode==='review'||mode==='ready'||(!loaded && mode!=='preview')) return
     if(pin) pin.setLatLng(e.latlng)
-    else pin=L.circleMarker(e.latlng,{color:'#fff',fillColor:'#215ff6',fillOpacity:1}).addTo(map)
-    byId('position').textContent=e.latlng.lat.toFixed(6)+', '+e.latlng.lng.toFixed(6)+' · Unscored'
+    else pin=L.circleMarker(e.latlng,{color:'#fff',fillColor:'#215ff6',fillOpacity:1}).addTo(overlays)
+    byId('position').textContent=e.latlng.lat.toFixed(6)+', '+e.latlng.lng.toFixed(6)+ (mode==='preview'?' · Unscored':'')
+    byId('confirm').disabled=false
   })
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && !byId('mapBox').hidden) toggle.click()
 })
+
+const confirmPin=byId('confirm')
+const heading=byId('heading')
+const positionText=byId('position')
+let photos=[], chosen=[], rounds=[], cursor=0
+byId('pack').onclick=()=>byId('setup').showModal()
+byId('select').onclick=()=>byId('set').click()
+byId('set').onchange=e=>{
+  const files=[...e.target.files]
+  e.target.value=''
+  if(files.length<5 || new Set(files.map(f=>f.name+'-'+f.size)).size!==files.length){
+    alert('Select at least five different photos.')
+    return
+  }
+  if(!window.L) return alert('The map is unavailable. Reconnect and reload.')
+  photos=files.map(file=>({file}))
+  byId('setup').close()
+  byId('choose').hidden=true
+  byId('pack').hidden=true
+  confirmPin.hidden=false
+  mode='setup'
+  loadPhoto(photos[0])
+}
+function loadPhoto(photo){
+  loaded=false
+  if(currentURL) URL.revokeObjectURL(currentURL)
+  currentURL=URL.createObjectURL(photo.file)
+  image.alt='Location photograph'
+  image.src=currentURL
+  byId('status').textContent='Loading photo…'
+  if(byId('mapBox').hidden) toggle.click()
+  overlays.clearLayers()
+  pin=null
+  confirmPin.disabled=true
+  if(mode==='setup'){
+    heading.textContent='Set location '+(cursor+1)+' / '+photos.length
+    positionText.textContent=photo.file.name+' · Tap the camera position.'
+    confirmPin.textContent='Save location'
+  } else {
+    heading.textContent='Round '+(rounds.length+1)+' / 5 · '+total().toLocaleString()+' pts'
+    positionText.textContent='Tap the map to place or move your pin.'
+    confirmPin.textContent='Confirm guess'
+    map.fitBounds(photos.map(p=>p.target),{padding:[30,30],maxZoom:15,animate:false})
+  }
+  if(innerWidth<=760 || mode==='guess') toggle.click()
+}
+function total(){return rounds.reduce((sum,r)=>sum+r.score,0)}
+function startGame(){
+  chosen=chooseFive(photos)
+  rounds=[]
+  mode='guess'
+  loadPhoto(chosen[0])
+}
+function summarize(){
+  byId('score').textContent=total().toLocaleString()+' / 25,000'
+  byId('breakdown').replaceChildren(...rounds.map((r,i)=>{
+    const row=document.createElement('p')
+    row.textContent='Round '+(i+1)+' · '+Math.round(r.distance)+' m · '+r.score.toLocaleString()+' pts'
+    return row
+  }))
+  byId('results').showModal()
+}
+byId('again').onclick=()=>{byId('results').close();startGame()}
+confirmPin.onclick=()=>{
+  if(mode==='ready') return startGame()
+  if(mode==='review'){
+    if(rounds.length===5) return summarize()
+    mode='guess'
+    return loadPhoto(chosen[rounds.length])
+  }
+  if(!pin||!loaded) return
+  const {lat,lng}=pin.getLatLng()
+  const guess=[lat,lng]
+  if(mode==='setup'){
+    if(photos.slice(0,cursor).some(p=>distanceMetres(p.target,guess)<1)){
+      positionText.textContent='That spot is already used. Move the pin.'
+      return
+    }
+    photos[cursor++].target=guess
+    if(cursor<photos.length) return loadPhoto(photos[cursor])
+    mode='ready'
+    overlays.clearLayers()
+    map.fitBounds(photos.map(p=>p.target),{animate:false})
+    image.style.visibility='hidden'
+    heading.textContent='Pass the device'
+    byId('status').textContent='Five random photos. No repeated locations.'
+    positionText.textContent='Ready for the next player.'
+    confirmPin.textContent='Start game'
+    return
+  }
+  if(mode!=='guess') return
+  mode='review'
+  const target=chosen[rounds.length].target
+  const distance=distanceMetres(target,guess)
+  const score=points(distance)
+  rounds.push({distance,score})
+  const line=L.polyline([guess,target],{color:'#173931',dashArray:'6 7'}).addTo(overlays)
+  L.circleMarker(target,{color:'#fff',fillColor:'#ed5221',fillOpacity:1,radius:8}).addTo(overlays)
+  map.fitBounds(line.getBounds(),{padding:[32,32],maxZoom:18,animate:false})
+  heading.textContent='+'+score.toLocaleString()+' pts'
+  byId('status').textContent='Blue is your pin. Orange is the camera position.'
+  positionText.textContent=Math.round(distance)+' m away · '+total().toLocaleString()+' pts total'
+  confirmPin.textContent=rounds.length===5?'See results':'Next photo'
+}

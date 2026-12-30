@@ -37,3 +37,16 @@ output{min-width:46px;text-align:center}
   body:has(#toggle[aria-expanded=true]) #tools{display:none}
 }
 @media(max-height:480px){#intro{display:none}#map{height:38dvh}}
+dialog{background:#092427;color:white;border:1px solid #ffffff40;max-width:min(430px,92vw);border-radius:20px;padding:24px}
+dialog::backdrop{background:#001519d9}
+dialog strong{font-size:26px}
+dialog p{margin:16px 0}
+dialog a{color:var(--green);padding:12px}
+dialog form{display:inline}
+#confirm,#again,#select{background:var(--green);color:#051619}
+#confirm{width:100%;margin-top:4px}
+#confirm:disabled{opacity:.55}
+#mapBox[hidden]~#confirm{display:none}
+#position{overflow-wrap:anywhere}
+#panel{max-height:85dvh;overflow:auto}
+@media(max-width:550px){header{flex-wrap:wrap;gap:8px}header a{width:100%}#intro{top:115px}#map{height:34dvh}}
