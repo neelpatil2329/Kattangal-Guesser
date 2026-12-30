@@ -152,6 +152,7 @@ function setup() {
     attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',maxZoom:19
   }).addTo(map)
   layers=L.layerGroup().addTo(map)
+  if(window.ResizeObserver) new ResizeObserver(()=>map.invalidateSize({pan:false})).observe(el('map'))
   map.on('click',e=>{
     if(state.phase!=='guess'||state.players[state.me].locked||busy||Date.now()>=deadline) return
     if(pin) pin.setLatLng(e.latlng)
