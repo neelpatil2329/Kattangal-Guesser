@@ -30,7 +30,9 @@ header a,#motion{
   justify-content:center;width:46px;height:46px;border-radius:50%;
   border:1px solid #effffb4a;background:#092126aa;backdrop-filter:blur(12px)
 }
-header a:first-of-type{margin-left:auto}
+.theme-picker{margin-left:auto;position:relative;display:grid;place-items:center}
+.theme-picker svg{display:none}
+header a,.theme-picker{flex:none}
 header a:hover,#motion:hover{color:var(--accent);border-color:currentColor}
 main{padding:4svh 0}
 h1,h2{font-family:Outfit,system-ui,sans-serif;font-weight:590;letter-spacing:-.02em;margin:0}
@@ -112,7 +114,7 @@ form button{width:100%;border-radius:12px;justify-content:center;padding:12px;fo
 
 .utilities{display:flex;align-items:center;gap:18px;margin-top:12px}
 #theme{
-  appearance:none;cursor:pointer;border:1px solid #deeee938;border-radius:20px;
+  height:46px;appearance:none;cursor:pointer;border:1px solid #deeee938;border-radius:20px;
   padding:8px 27px 8px 13px;min-height:38px;font:500 13px Space,sans-serif;
   color:var(--paper);background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e1eeee' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center/10px
 }
@@ -158,7 +160,14 @@ form button{width:100%;border-radius:12px;justify-content:center;padding:12px;fo
   [data-scene="night"] .moon{left:60%;top:15%}
   header{text-shadow:0 1px 6px #091c22}
   .utilities{gap:12px}
-  #theme{font-size:12px}
+  .theme-picker{width:42px;height:42px;border-radius:50%;border:1px solid #effffb4a;background:#092126cc}
+  .theme-picker:focus-within{outline:2px solid var(--accent)}
+  .theme-picker svg{display:block}
+  #theme{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+}
+@media(max-width:370px){
+  header{font-size:10px;letter-spacing:.02em;gap:5px}
+  header>svg{width:21px}
 }
 @media(max-height:500px) and (min-width:550px){
   #theme{font-size:11px;min-height:30px}
