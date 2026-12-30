@@ -50,7 +50,7 @@ input{accent-color:var(--accent)}
   .review,dialog[open]{animation:reveal .25s ease-out}
 }
 [hidden]{display:none!important}
-.multi{min-height:100svh;background:linear-gradient(90deg,#06181eef,#06181e66),url(hills.png) center/cover fixed #b6bfc1;background-blend-mode:normal,multiply}
+.multi{min-height:100svh;background:linear-gradient(90deg,#06181eef,#06181e66),url(hills.png) center/cover fixed var(--tint,#b6bfc1);background-blend-mode:normal,multiply}
 .multi .exit{font:580 15px Space,sans-serif;letter-spacing:0}
 #entry{width:min(450px,100%);margin:10vh 0 4vh;background:#1c292eee;border:1px solid #ffffff30;padding:clamp(20px,4vw,36px);border-radius:22px}
 #entry span{font-size:13px;letter-spacing:.1em;font-weight:bold}

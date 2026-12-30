@@ -3,7 +3,7 @@ details{margin-top:26px;color:#ffbcaa}
 summary{cursor:pointer}
 #delete{margin-top:12px;color:#ffbcaa}
 [hidden]{display:none!important}
-body{margin:0 auto;width:min(92%,840px);background:linear-gradient(#06181eb8,#06181eee),url(hills.png) center/cover fixed #bdc5c7;background-blend-mode:normal,multiply;color:white;font:16px/1.45 Space,system-ui,sans-serif}
+body{margin:0 auto;width:min(92%,840px);background:linear-gradient(#06181eb8,#06181eee),url(hills.png) center/cover fixed var(--tint,#bdc5c7);background-blend-mode:normal,multiply;color:white;font:16px/1.45 Space,system-ui,sans-serif}
 header,nav,#faces,.record{display:flex;align-items:center;justify-content:space-between;gap:8px}
 header{padding:26px 0}
 header a{font:650 clamp(18px,4vw,26px) Outfit,sans-serif;letter-spacing:-.025em}
@@ -12,7 +12,7 @@ span,small,#status{color:var(--accent)}
 small{letter-spacing:.14em;font-weight:bold}
 h1,h2{font:650 clamp(30px,5vw,48px)/1.1 Outfit,sans-serif;margin:10px 0;overflow-wrap:anywhere}
 h2{font-size:24px;margin-top:30px}
-form,section{border-radius:24px;background:#10272ceb;border:1px solid #ffffff26;padding:clamp(18px,5vw,40px);margin:0 auto 30px}
+form,section{border-radius:24px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid #ffffff26;padding:clamp(18px,5vw,40px);margin:0 auto 30px}
 form{max-width:440px}
 button,input,nav a{font:580 16px Space,sans-serif;color:white;background:var(--raised);border:1px solid #ffffff40;border-radius:12px;padding:12px;cursor:pointer;text-align:center}
 p{color:var(--muted);font-size:15px}

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#091c22">
+<script src="theme.js"></script>
 <title>KattangalGuessr</title>
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="polish.css">
@@ -32,7 +33,9 @@
   <g class="clouds"><use href="#cloud" x="744" y="53" opacity=".42"/><use href="#cloud" x="1094" y="157" opacity=".45"/></g>
   <g class="clouds far"><use href="#cloud" x="935" y="87" opacity=".3"/><use href="#cloud" x="465" y="35" opacity=".24"/></g>
 </g>
-</svg><canvas id="breeze"></canvas></div>
+</svg>
+<div class="weather"><div class="mist"></div><div class="stars"></div><div class="moon"></div></div>
+<canvas id="breeze"></canvas></div>
 <script defer src="breeze.js"></script>
 <header>
 <svg width="38" height="42" viewBox="0 0 38 42" aria-hidden="true">
@@ -60,7 +63,11 @@ Kattangal · Kerala
 <a class="battle" href="viewer.html?play"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M17 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg><span>Photo game<small>Find the viewpoint</small></span></a>
 <a class="battle" href="daily.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M9 15l2 2 4-4"/></svg><span>Daily challenge<small>One try per day</small></span></a>
 </nav>
-<button id="help">How to play <span aria-hidden="true">↗</span></button>
+<div class="utilities"><button id="help">How to play <span aria-hidden="true">↗</span></button>
+<select id="theme" aria-label="Time of day theme" title="Automatic follows Kattangal time">
+<option value="auto">Auto</option><option value="morning">Morning</option>
+<option value="day">Day</option><option value="sunset">Sunset</option><option value="night">Night</option>
+</select></div>
 </main>
 <footer><button id="motion" aria-label="Pause background animation" title="Pause background animation"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2h3v12H3zm7 0h3v12h-3z"/></svg></button>5 rounds <b>·</b> 25,000 points <b>·</b> Optional timer</footer>
 <dialog aria-labelledby="instructions">

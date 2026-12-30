@@ -83,3 +83,17 @@ dialog{max-height:90dvh;overflow:auto;overscroll-behavior:contain}
   @keyframes kg-route{from{stroke-dashoffset:52;opacity:.2}to{stroke-dashoffset:0}}
   @keyframes kg-rise{from{translate:0 8px;opacity:.15}}
 }
+
+/* Sunset uses the original hillside palette. Only the interface changes in games. */
+:root[data-scene="morning"]{
+  --ink:#102929;--panel:#1b3937;--raised:#284a45;--edge:#658279;
+  --muted:#d2e1d9;--accent:#bae0c3;--paper:#fffbef;--tint:#d9e4d3
+}
+:root[data-scene="day"]{
+  --ink:#072832;--panel:#113745;--raised:#214b59;--edge:#527e8d;
+  --muted:#d2e8ec;--accent:#8fdedb;--paper:#f4fdff;--tint:#e4faff
+}
+:root[data-scene="night"]{
+  --ink:#090f20;--panel:#141f36;--raised:#23314d;--edge:#4e6281;
+  --muted:#c0cce0;--accent:#adcbf6;--paper:#edf2fc;--tint:#798eba
+}
