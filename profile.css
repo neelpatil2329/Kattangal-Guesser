@@ -1,54 +1,52 @@
-@font-face{font-family:Outfit;src:url(fonts/outfit-latin-wght-normal.woff2)}
-@font-face{font-family:Space;src:url(fonts/space-grotesk-latin-wght-normal.woff2)}
 *{box-sizing:border-box}
 details{margin-top:26px;color:#ffbcaa}
 summary{cursor:pointer}
 #delete{margin-top:12px;color:#ffbcaa}
 [hidden]{display:none!important}
-body{margin:0 auto;width:min(92%,840px);background:linear-gradient(#081419b8,#081419ee),url(hills.png) center/cover fixed #bdc5c7;background-blend-mode:normal,multiply;color:white;font:16px/1.45 Space,system-ui,sans-serif}
+body{margin:0 auto;width:min(92%,840px);background:linear-gradient(#06181eb8,#06181eee),url(hills.png) center/cover fixed #bdc5c7;background-blend-mode:normal,multiply;color:white;font:16px/1.45 Space,system-ui,sans-serif}
 header,nav,#faces,.record{display:flex;align-items:center;justify-content:space-between;gap:8px}
 header{padding:26px 0}
-header a{font:850 clamp(18px,4vw,26px) Outfit,sans-serif;letter-spacing:-.04em}
+header a{font:650 clamp(18px,4vw,26px) Outfit,sans-serif;letter-spacing:-.025em}
 a{text-decoration:none;color:white}
-span,small,#status{color:#eeb093}
+span,small,#status{color:var(--accent)}
 small{letter-spacing:.14em;font-weight:bold}
-h1,h2{font:800 clamp(30px,5vw,48px)/1.1 Outfit,sans-serif;margin:10px 0;overflow-wrap:anywhere}
+h1,h2{font:650 clamp(30px,5vw,48px)/1.1 Outfit,sans-serif;margin:10px 0;overflow-wrap:anywhere}
 h2{font-size:24px;margin-top:30px}
-form,section{border-radius:24px;background:#18262cee;border:1px solid #ffffff26;padding:clamp(18px,5vw,40px);margin:0 auto 30px}
+form,section{border-radius:24px;background:#10272ceb;border:1px solid #ffffff26;padding:clamp(18px,5vw,40px);margin:0 auto 30px}
 form{max-width:440px}
-button,input,nav a{font:700 16px Space,sans-serif;color:white;background:#2a393e;border:1px solid #ffffff40;border-radius:12px;padding:12px;cursor:pointer;text-align:center}
-p{color:#c9d4d6;font-size:15px}
-#status{background:#111c21;padding:10px;border-radius:8px}
+button,input,nav a{font:580 16px Space,sans-serif;color:white;background:var(--raised);border:1px solid #ffffff40;border-radius:12px;padding:12px;cursor:pointer;text-align:center}
+p{color:var(--muted);font-size:15px}
+#status{background:var(--ink);padding:10px;border-radius:8px}
 #status:empty{display:none}
 label,form button,form a,input{display:block;width:100%;margin:15px 0 0}
 form a{text-align:center}
-input{margin-top:6px;cursor:text;text-align:left;background:#111c21}
-.go{background:#eeb093;color:#111c21}
+input{margin-top:6px;cursor:text;text-align:left;background:var(--ink)}
+.go{background:var(--accent);color:var(--ink)}
 #faces button,nav a{flex:1;min-width:0}
 #faces button{font-size:clamp(19px,4vw,28px);padding:7px 0}
-[aria-pressed=true],button:hover,nav a:hover{outline:2px solid #eeb093}
+[aria-pressed=true],button:hover,nav a:hover{outline:2px solid var(--accent)}
 nav{margin-top:20px}
 #stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}
-article{padding:16px;border-radius:14px;background:#111c21;line-height:1.8}
-article b{display:block;color:#eeb093;font:800 21px Outfit,sans-serif}
+article{padding:16px;border-radius:14px;background:var(--ink);line-height:1.8}
+article b{display:block;color:var(--accent);font:650 21px Outfit,sans-serif}
 .record{padding:14px 0;border-bottom:1px solid #ffffff30}
 .record b{white-space:nowrap}
-.record time{display:block;color:#c9d4d6;font-size:13px}
+.record time{display:block;color:var(--muted);font-size:13px}
 @media(max-width:460px){nav{flex-wrap:wrap}nav a{font-size:14px;padding:11px 4px}}
 
 /* Profile achievements */
-#earned{font:700 15px Space,sans-serif;margin-left:6px}
-.streak{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#2a393e;border:1px solid #50646b;border-radius:15px;padding:14px 16px}
+#earned{font:580 15px Space,sans-serif;margin-left:6px}
+.streak{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--raised);border:1px solid var(--edge);border-radius:15px;padding:14px 16px}
 .streak span{font-size:14px}
 #badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #badges article{display:flex;flex-direction:column;line-height:1.35;border:1px solid #ffffff20;padding:15px}
-#badges article.earned{background:linear-gradient(145deg,#38494e,#111c21);border-color:#eeb09388}
+#badges article.earned{background:linear-gradient(145deg,#38494e,var(--ink));border-color:#9dd5be88}
 #badges article div{font-size:25px;filter:grayscale(1);opacity:.7}
 #badges .earned div{filter:none;opacity:1}
-#badges h3{font:700 18px Outfit,sans-serif;margin:8px 0 0}
+#badges h3{font:580 18px Outfit,sans-serif;margin:8px 0 0}
 #badges p{font-size:14px;margin:5px 0 16px}
-#badges progress{width:100%;height:7px;margin:auto 0 6px;accent-color:#eeb093}
-#badges strong{font-size:13px;color:#c9d4d6}
-#badges .earned strong,#streak{color:#eeb093}
+#badges progress{width:100%;height:7px;margin:auto 0 6px;accent-color:var(--accent)}
+#badges strong{font-size:13px;color:var(--muted)}
+#badges .earned strong,#streak{color:var(--accent)}
 @media(max-width:650px){#badges{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#badges article{padding:11px}}
 @media(max-width:360px){#badges{grid-template-columns:1fr}}

@@ -1,22 +1,25 @@
+@font-face{font-family:Outfit;src:url(fonts/outfit-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Space;src:url(fonts/space-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{--ink:#091c22;--panel:#11292f;--raised:#1c393f;--edge:#446268;--muted:#bed1d1;--accent:#9dd5be;--paper:#f6f5eb;--sun:#eac696}
 /* Shared interactions keep controls in place when the game board expands. */
 :where(button,a,input,select,summary,[tabindex]):focus-visible{
-  outline:3px solid #f4cebb;outline-offset:3px
+  outline:3px solid #c3e7d8;outline-offset:3px
 }
 :where(button,a,select,input){touch-action:manipulation}
 dialog{max-height:90dvh;overflow:auto;overscroll-behavior:contain}
 #clock,#total,#score,td{font-variant-numeric:tabular-nums}
 #clock.urgent{color:#ffb184}
-#progress i.active{box-shadow:0 0 10px #eeb0933d}
-#swap{min-height:44px;background:#1c292e;color:#eeb093;border-color:#eeb093}
-#online{background:#eeb093;color:#111c21}
+#progress i.active{box-shadow:0 0 10px #9dd5be3d}
+#swap{min-height:44px;background:var(--panel);color:var(--accent);border-color:var(--accent)}
+#online{background:var(--accent);color:var(--ink)}
 #breakdown p{padding-bottom:8px;border-bottom:1px solid #ffffff21}
 #stats article,#personal,#entry,main>section:only-child{box-shadow:0 12px 34px #00101233}
 #ranking{flex:1;min-width:0}
 #history .record{gap:12px;flex-wrap:wrap}
 #history .record b{white-space:normal}
 @media(hover:hover){
-  tbody tr:hover{background:#eeb09310}
-  #list button:hover,#tools button:hover,#entry button:hover:enabled{border-color:#eeb093}
+  tbody tr:hover{background:#9dd5be10}
+  #list button:hover,#tools button:hover,#entry button:hover:enabled{border-color:var(--accent)}
 }
 @media(prefers-reduced-motion:no-preference){
   button,nav a,select{transition:background-color .16s,border-color .16s,box-shadow .16s,filter .16s,transform .16s}
@@ -66,7 +69,7 @@ dialog{max-height:90dvh;overflow:auto;overscroll-behavior:contain}
   #entry #join label{width:auto}
 }
 
-#action.locked{opacity:1;background:#38494e;color:#f4cebb;box-shadow:inset 0 0 0 1px #eeb093}
+#action.locked{opacity:1;background:#38494e;color:#c3e7d8;box-shadow:inset 0 0 0 1px var(--accent)}
 #action.locked::before{content:"✓ ";display:inline-block;margin-right:5px}
 @media(prefers-reduced-motion:no-preference){
   #action.locked::before{animation:kg-check .32s ease-out}
