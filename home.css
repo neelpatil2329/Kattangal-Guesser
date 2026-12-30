@@ -107,30 +107,18 @@ dialog p{font-size:16px;margin:12px 0}
   content:"";position:absolute;inset:-2%;
   background:linear-gradient(90deg,#010e12ab,transparent 75%),linear-gradient(0deg,#011015b3,transparent 35%),url(hills.png) center/cover
 }
-.trail{position:absolute;width:min(33vw,660px,calc(88vw - 460px));pointer-events:none;right:-4vw;top:49%;transform:translateY(-50%);filter:drop-shadow(0 3px 8px #031b2190)}
-.traveller{display:none}
 #motion{padding:0;min-height:38px;min-width:38px;background:#051b20aa;border-radius:50%;display:grid;place-items:center}
 #motion:hover{background:#123e39;transform:none}
 @media(max-width:700px){
   .landscape::before{background-position:73% center;background-image:linear-gradient(0deg,#010e12fa,#010e1288 65%,#010e1244),url(hills.png)}
-  h1 span{position:relative}
-  .trail{width:20vw;right:0;top:72%}
   footer{gap:5px;letter-spacing:0;font-size:clamp(8px,2.45vw,12px)}
   #motion{min-width:32px;min-height:32px}
 }
-@media(max-height:500px) and (min-width:550px){.trail{display:none}}
 @media(prefers-reduced-motion:no-preference){
-  .traveller{display:block;offset-path:path("M38 252 C98 203 204 274 205 204 S95 155 136 111 S282 153 362 65");animation:follow-road 6s ease-in-out infinite}
-  .flag{animation:pin-drop 6s ease-in-out infinite}
-  .echo{animation:pin-echo 6s ease-out infinite;transform-origin:0 0}
-  .paused .trail *{animation-play-state:paused}
   nav a{animation:mode-arrive .38s ease-out backwards}
   nav a:nth-child(2){animation-delay:.07s}
   nav a:nth-child(3){animation-delay:.14s}
   nav a:nth-child(4){animation-delay:.21s}
-  @keyframes follow-road{0%,8%{offset-distance:0%;opacity:0}14%,67%{opacity:1}72%,100%{offset-distance:100%;opacity:0}}
-  @keyframes pin-drop{0%,61%,76%,100%{transform:translateY(0)}68%{transform:translateY(-13px)}72%{transform:translateY(1px)}}
-  @keyframes pin-echo{0%,71%{transform:scale(.15);opacity:0}73%{opacity:1}95%,100%{transform:scale(1.9);opacity:0}}
   @keyframes mode-arrive{from{opacity:0;translate:0 9px}}
 }
 @media(prefers-reduced-motion:reduce){#motion{display:none}}
