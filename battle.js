@@ -31,6 +31,7 @@ const token = sessionStorage.getItem('kg-seat') || crypto.randomUUID()
 sessionStorage.setItem('kg-seat',token)
 const initial = new URLSearchParams(location.search).get('room')
 const error = text => el('error').textContent=text
+let leaving=false
 let socket, state, map, layers, pin, deadline, retry=0, busy=false
 const send = msg => socket.send(JSON.stringify(msg))
 const reactions=el('reactions')
@@ -55,7 +56,7 @@ function burst(id,emoji,remaining) {
 }
 function connect(msg) {
   if(!window.L) return error('Map library unavailable. Reload to retry.')
-  if(socket && socket.readyState<2) return
+  if(leaving || (socket && socket.readyState<2)) return
   error('Connecting…')
   const endpoint = location.protocol==='file:' ? 'ws://127.0.0.1:8192' :
     (location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/rooms'
@@ -81,7 +82,11 @@ function connect(msg) {
   }
   socket.onclose=e=>{
     busy=false
-    if(e.code===1000 && !state) return
+    if(leaving || e.code===4003 || (e.code===1000 && !state)) return
+    if(e.code===4002){
+      action.disabled=true
+      return error('This seat is open in another tab.')
+    }
     if(state?.phase==='final' && e.code===4001) return error('Room expired. Create a new room to play again.')
     if(e.code===4001) return error('Room expired. Choose New room to play again.')
     action.disabled=true
@@ -91,6 +96,23 @@ function connect(msg) {
     } else error('Connection closed. Reload to retry or open a new room.')
   }
 }
+el('exit').onclick=e=>{
+  leaving=true
+  if(state && socket?.readyState===1){
+    e.preventDefault()
+    action.disabled=true
+    el('exit').textContent='Leaving…'
+    const leave=()=>location.replace('battle.html')
+    socket.addEventListener('close',leave,{once:true})
+    send({type:'leave'})
+    setTimeout(leave,3000)
+  }
+}
+window.addEventListener('pagehide',()=>{
+  leaving=true
+  if(socket?.readyState===1) socket.close(1000)
+})
+window.addEventListener('pageshow',e=>{if(e.persisted) location.reload()})
 el('create').onclick=()=>connect({type:'create'})
 el('join').onsubmit=e=>{
   e.preventDefault()
@@ -157,6 +179,10 @@ function updateAction() {
       break
     default: label=state.phase==='study'?'Study the orange dot':'Round complete'
   }
+  if(['lobby','final'].includes(state.phase) && state.players.some(p=>p.presence && p.presence!=='online')){
+    enabled=false
+    label=state.players.some(p=>p.presence==='left')?'Player left · New room needed':'Waiting for reconnect'
+  }
   action.disabled=busy || !enabled || socket.readyState!==1
   action.textContent=busy?'Sending…':label
 }
@@ -165,7 +191,7 @@ action.onclick=()=>{
   busy=true
   updateAction()
   if(state.phase==='lobby') send({type:state.me?'ready':'start'})
-  else if(state.phase==='final') send({type:'rematch'})
+  else if(state.phase==='final') send({type:'rematch',match:state.match,vote:!state.players[state.me].vote})
   else {
     const {lat,lng}=pin.getLatLng()
     send({type:'guess',index:state.index,lat,lng})
@@ -189,9 +215,10 @@ function standings(index) {
     marker.className='face'
     marker.style.setProperty('--pin',colors[p.color])
     const name=node('strong',p.name+(p.id===state.me?' (you)':''))
-    const labels=[p.id===0?'HOST':'',detail,p.vote?'Rematch ✓':''].filter(Boolean)
+    const offline=p.presence==='left'?'Left room':p.presence==='reconnecting'?'Reconnecting…':''
+    const labels=[offline,p.id===0?'HOST':'',detail,p.vote?'Rematch ✓':''].filter(Boolean)
     if(labels.length) name.append(node('small',labels.join(' · ')))
-    const value=state.phase==='lobby' ? (p.ready?'✓ Ready':'Waiting') : p.total.toLocaleString('en-US')
+    const value=state.phase==='lobby' && offline ? '—' : state.phase==='lobby' ? (p.ready?'✓ Ready':'Waiting') : p.total.toLocaleString('en-US')
     row.append(marker,name,node('b',value))
     return row
   }))
@@ -233,6 +260,20 @@ function render(data) {
   if(!map) setup()
   el('copy').textContent='Copy '+data.code
   const {players,phase,index,me}=data
+  const left=players.filter(p=>p.presence==='left').map(p=>p.name)
+  const away=players.filter(p=>p.presence==='reconnecting').map(p=>p.name)
+  const votes=players.filter(p=>p.id!==me && p.vote).map(p=>p.name)
+  let message=''
+  if(left.length) message=left.join(', ')+' left the room. '+(phase==='lobby'?'Create a new room to play.':'Rematch unavailable until they return.')
+  else if(away.length) message='Reconnecting · '+away.join(', ')
+  else if(phase==='final' && votes.length) message=players[me].vote?
+    'Rematch requested · Waiting for the others.':votes.join(', ')+(votes.length===1?' wants':' want')+' a rematch! Tap Rematch to accept.'
+  else if(phase==='final' && players[me].vote) message='Rematch requested · Waiting for friends.'
+  else if(phase==='lobby' && changed && players.length>1 && players.every(p=>p.ready)) message=me?'Rematch accepted! Waiting for the host.':'Rematch accepted! Start the next game.'
+  const notice=el('notice')
+  if(notice.textContent!==message) notice.textContent=message
+  notice.hidden=!message
+  el('exit').textContent=left.length?'New room':'Leave room'
   reactions.hidden=!['study','guess','review'].includes(phase)
   if(reactions.hidden || (changed && phase==='study')) bursts.replaceChildren()
   el('game').classList.toggle('lobby',phase==='lobby')

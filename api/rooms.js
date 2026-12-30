@@ -1,4 +1,6 @@
 const accounts=require('../accounts')
+const {randomUUID}=require('node:crypto')
+const delay=require('node:timers/promises').setTimeout
 const http = require('node:http')
 const {WebSocketServer} = require('ws')
 const game = require('../rooms')
@@ -97,37 +99,72 @@ async function handle(ws,msg) {
     ws.authCookie=null
   }
   await serial(code,async()=>{
-    for(let attempt=0;attempt<5;attempt++) {
+    for(let attempt=0;attempt<8;attempt++) {
+      if(attempt) await delay(Math.min(800,50*2**attempt)+Math.random()*100)
       const saved=await read(code)
       if(creating && saved) throw Error('Try creating again')
       if(!creating && !saved) throw Error('Room not found')
       const room=creating ? game.create(key,Date.now(),msg.profile) : saved.room
-      const changed=creating || game.apply(room,key,msg,Date.now())
+      const seat=room.connections?.[room.players.indexOf(key)]
+      if(!joining && seat && seat.connection!==ws.connection) throw Error('Room opened in another tab')
+      const leaving=msg.type==='leave'
+      const changed=leaving ? game.disconnect(room,key,ws.connection,Date.now(),msg.explicit)
+        : creating || game.apply(room,key,msg,Date.now())
+      if(leaving && !changed) return
+      if(joining) game.connect(room,key,ws.connection)
       if(changed && joining && ws.account){
         room.accounts ??= {}
         const {id,uid}=ws.account
         if(Object.values(room.accounts).some(a=>a.uid===uid)) throw Error('Already in this room on another seat')
         room.accounts[room.players.indexOf(key)]={id,uid}
       }
-      if(changed && !await write(code,room,saved?.etag)) continue
+      if((changed||joining) && !await write(code,room,saved?.etag)) continue
+      if(joining){
+        for(const peer of sockets.clients){
+          if(peer!==ws && peer.code===code && peer.key===key) peer.close(4002,'Session moved')
+        }
+      }
+      if(msg.type==='rematch') ws.last=null
       if(creating) sweep().catch(()=>console.warn('Room cleanup deferred'))
       if(joining) ws.supportsReactions=msg.reactions===true
       ws.key=key
       ws.code=code
       await publish(code,room)
+      if(joining && ws.readyState!==1) void handle(ws,{type:'leave'}).catch(()=>{})
       return
     }
     throw Error('Room busy. Try again')
   })
 }
 sockets.on('connection',(ws,req)=>{
+  ws.connection=randomUUID()
   if(req.headers.origin==='https://'+req.headers.host) ws.authCookie=req.headers.cookie
   const idle=setTimeout(()=>{if(!ws.code) ws.close()},15000)
   ws.on('error',()=>ws.terminate())
-  ws.on('close',()=>clearTimeout(idle))
+  let alive=true
+  ws.on('pong',()=>{alive=true})
+  const ping=setInterval(()=>{
+    if(!alive) return ws.terminate()
+    alive=false
+    if(ws.readyState===1) ws.ping()
+  },8000)
+  ws.on('close',code=>{
+    clearInterval(ping)
+    clearTimeout(idle)
+    if(ws.code && code!==4001 && code!==4002)
+      handle(ws,{type:'leave',explicit:code===4003}).catch(()=>console.warn('Disconnect update failed'))
+  })
   ws.on('message',async data=>{
     let msg
     try { msg=JSON.parse(data) } catch { return send(ws,{error:'Invalid message'}) }
+    if(msg?.type==='leave') {
+      if(!ws.code) return
+      try {
+        await handle(ws,{type:'leave',explicit:true})
+        ws.close(4003,'Left room')
+      } catch { ws.close(4003,'Left room') }
+      return
+    }
     if(msg?.type==='react') {
       if(!ws.code || Date.now()<(ws.nextReaction||0)) return
       ws.nextReaction=Date.now()+2000

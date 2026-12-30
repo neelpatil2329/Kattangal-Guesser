@@ -35,6 +35,28 @@ function stage(room,now) {
   }
   return {phase:'final',index:room.targets.length-1,end:room.expires}
 }
+function presence(room,id,now) {
+  const seat=room.connections?.[id]
+  if(!seat) return 'online'
+  if(seat.left) return 'left'
+  if(seat.lost!=null) return now-seat.lost>=10000?'left':'reconnecting'
+  return 'online'
+}
+function connect(room,key,connection) {
+  const id=room.players.indexOf(key)
+  if(id<0) throw Error('Unknown player')
+  room.connections ??= {}
+  room.connections[id]={connection}
+}
+function disconnect(room,key,connection,now,left=false) {
+  const id=room.players.indexOf(key)
+  const seat=room.connections?.[id]
+  if(!seat || seat.connection!==connection || seat.left || seat.lost!=null) return false
+  seat.lost=now
+  seat.left=left
+  room.profiles[id].vote=false
+  return true
+}
 function apply(room,key,msg,now) {
   const {phase,index} = stage(room,now)
   const id = room.players.indexOf(key)
@@ -65,7 +87,11 @@ function apply(room,key,msg,now) {
     return true
   }
   if(phase==='final' && msg.type==='rematch') {
-    room.profiles[id].vote=!room.profiles[id].vote
+    if(msg.match!==undefined && msg.match!==room.start) throw Error('Round closed')
+    if(room.players.some((_,i)=>presence(room,i,now)!=='online')) throw Error('Waiting for all players to return')
+    const vote=typeof msg.vote==='boolean'?msg.vote:!room.profiles[id].vote
+    if(room.profiles[id].vote===vote) return false
+    room.profiles[id].vote=vote
     if(room.profiles.every(p=>p.vote)) {
       Object.assign(room,{start:null,guesses:[],targets:[],reveals:{},reactions:{},expires:now+1200000})
       room.profiles.forEach(p=>{p.vote=false;p.ready=true})
@@ -75,6 +101,7 @@ function apply(room,key,msg,now) {
   if(msg.type==='start') {
     if(id!==0 || phase!=='lobby') throw Error('Only the host can start')
     if(room.players.length<2) throw Error('Waiting for another player')
+    if(room.players.some((_,i)=>presence(room,i,now)!=='online')) throw Error('Waiting for all players to return')
     if(!room.profiles.every(p=>p.ready)) throw Error('Waiting for ready players')
     room.start=now
     room.expires=now+900000
@@ -106,9 +133,9 @@ function view(room,key,now) {
       return {pin,distance:pin ? Math.round(distance) : null,score:pin ? points(distance) : 0}
     })
     const locked = !!room.guesses[index]?.[id]
-    return {id,...room.profiles[id],locked,rounds,total:rounds.reduce((n,r)=>n+r.score,0)}
+    return {id,...room.profiles[id],presence:presence(room,id,now),locked,rounds,total:rounds.reduce((n,r)=>n+r.score,0)}
   })
-  return {phase,index,end,me,players,seconds:room.seconds,now,target:phase==='study'||reveal ? room.targets[index] : undefined,
+  return {phase,index,end,me,players,match:room.start,seconds:room.seconds,now,target:phase==='study'||reveal ? room.targets[index] : undefined,
     targets:phase==='final' ? room.targets : undefined}
 }
 // Old rooms used fixed labels and allowed the host to start immediately.
@@ -116,4 +143,4 @@ function upgrade(room) {
   room.seconds ??= 30
   room.profiles ??= room.players.map((_,i)=>({name:names[i],avatar:i,color:i,ready:true,vote:false}))
 }
-module.exports={create,code,seat,apply,view,upgrade}
+module.exports={connect,disconnect,create,code,seat,apply,view,upgrade}

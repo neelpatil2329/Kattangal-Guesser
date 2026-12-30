@@ -10,7 +10,7 @@
 <script defer src="battle.js"></script>
 </head>
 <body class="multi">
-<header><a href="index.html">Kattangal<span>Guessr</span></a><a class="exit" href="battle.html">New room</a></header>
+<header><a href="index.html">Kattangal<span>Guessr</span></a><a class="exit" id="exit" href="battle.html">New room</a></header>
 <div id="entry">
 <span>MAP MEMORY &nbsp; / &nbsp; 2–6 PLAYERS</span>
 <h1>Play with friends</h1>
@@ -34,6 +34,7 @@
 <button id="link">Copy invite link</button>
 <label>Time to guess<select id="duration"><option>15</option><option selected>30</option><option>45</option><option>60</option></select> seconds</label>
 </div>
+<div id="notice" role="status" aria-live="polite" hidden></div>
 <div id="podium"></div>
 <div id="accuracy"></div>
 <div id="reactions" role="group" aria-label="React to the round" hidden>

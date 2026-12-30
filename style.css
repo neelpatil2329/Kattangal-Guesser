@@ -124,6 +124,9 @@ input{accent-color:var(--lime)}
   .multi h1{animation:reveal .35s ease-out}
   @keyframes rise{from{opacity:0;transform:translateY(18px)}}
 }
+#notice{background:#163e33;color:#d4ffe0;border:1px solid #76ff8880;border-radius:12px;padding:12px;margin-bottom:12px;font-weight:bold;overflow-wrap:anywhere}
+.final #notice:not([hidden]){position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:1100;width:min(480px,94vw);box-shadow:0 6px 25px #0006;pointer-events:none}
+.multi:has(.final #notice:not([hidden])) header{padding-top:110px}
 #reactions{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:12px}
 #reactions button{padding:0;min-width:0;height:44px;font-size:22px;border-radius:12px}
 #reactions button:enabled:hover{border-color:var(--lime)}
