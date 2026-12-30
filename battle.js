@@ -218,6 +218,7 @@ function node(tag,text) {
 }
 function standings(index) {
   const sorted=[...state.players].sort((a,b)=>b.total-a.total)
+  if(state.phase==='final') return finalStandings(sorted,index)
   el('players').replaceChildren(...sorted.map(p=>{
     const row=document.createElement('div')
     row.className='player'
@@ -236,14 +237,65 @@ function standings(index) {
     return row
   }))
 }
-function podium() {
-  const sorted=[...state.players].sort((a,b)=>b.total-a.total)
-  el('podium').replaceChildren(...sorted.slice(0,3).map(p=>{
-    const rank=sorted.findIndex(other=>other.total===p.total)+1
-    const col=document.createElement('div')
-    col.append(node('b',faces[p.avatar]),node('strong','#'+rank+' '+p.name),node('span',p.total.toLocaleString('en-US')))
-    return col
-  }))
+function finalStandings(sorted,index){
+  const container=el('players')
+  const rank=p=>sorted.findIndex(other=>other.total===p.total)+1
+  const detail=p=>{
+    const round=p.rounds[index]
+    return round?.pin?round.distance+' m · +'+round.score:'Missed'
+  }
+  const label=p=>p.presence==='left'?'Left room':p.presence==='reconnecting'?'Away':p.vote?'Rematch ✓':detail(p)
+  // Preserve the podium during round reviews and rematch votes.
+  if(!el('podium')){
+    const stage=document.createElement('div')
+    stage.id='podium'
+    stage.setAttribute('role','list')
+    stage.setAttribute('aria-label','Top finishers')
+    for(const p of sorted.slice(0,3)){
+      const step=document.createElement('div')
+      step.className='step'
+      step.dataset.rank=rank(p)
+      step.setAttribute('role','listitem')
+      const icon=node('b',faces[p.avatar])
+      icon.style.setProperty('--pin',colors[p.color])
+      const name=node('strong',p.name)
+      name.title=p.name
+      if(p.name.length+(p.id===state.me?5:0)>10) name.className='long'
+      const score=node('span',p.total.toLocaleString('en-US'))
+      const place=node('em',String(rank(p)))
+      place.setAttribute('aria-label','Rank '+rank(p))
+      step.append(icon,name,score,node('small',''),place)
+      if(p.id===state.me) step.classList.add('self')
+      stage.append(step)
+    }
+    container.replaceChildren(stage)
+    if(sorted.length>3){
+      const table=document.createElement('table')
+      table.setAttribute('aria-label','Remaining finishers')
+      const head=table.createTHead().insertRow()
+      for(const title of ['Rank','Player','Round','Total']) head.append(node('th',title))
+      const body=table.createTBody()
+      for(const p of sorted.slice(3)){
+        const row=body.insertRow()
+        if(p.id===state.me) row.className='self'
+        const icon=node('b',faces[p.avatar])
+        icon.style.setProperty('--pin',colors[p.color])
+        row.insertCell().textContent='#'+rank(p)
+        row.insertCell().append(icon,node('strong',p.name))
+        row.insertCell()
+        row.insertCell().textContent=p.total.toLocaleString('en-US')
+      }
+      container.append(table)
+    }
+    container.scrollTop=0
+  }
+  const table=container.querySelector('table')
+  if(table) table.tHead.rows[0].cells[2].textContent='Round '+(index+1)
+  sorted.forEach((p,i)=>{
+    const cell=i<3?el('podium').children[i].querySelector('small'):table.tBodies[0].rows[i-3].cells[2]
+    cell.textContent=label(p)
+    cell.title=p.name+(p.id===state.me?' (you)':'')+' · '+detail(p)
+  })
   const distances=state.players[state.me].rounds.filter(r=>r.pin).map(r=>r.distance)
   el('accuracy').textContent=distances.length ?
     'Your pins · '+distances.length+'/5   ·   Best '+Math.min(...distances)+' m   ·   Average '+Math.round(distances.reduce((a,b)=>a+b,0)/distances.length)+' m' : 'No pins locked this game'
@@ -302,13 +354,12 @@ function render(data) {
   el('duration').disabled=me!==0
   el('duration').value=String(data.seconds)
 
-  standings(phase==='final'?selectedRound:index)
+  if(phase!=='final'||!changed) standings(phase==='final'?selectedRound:index)
   if(changed) {
     expand(false)
     layers.clearLayers()
     pin=null
     el('history').replaceChildren()
-    el('podium').replaceChildren()
     el('accuracy').textContent=''
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches) el('title').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1}],{duration:280})
     const titles={lobby:'Room '+data.code,study:'Study the spot',guess:'Place your pin',review:'Round '+(index+1)+' results'}
@@ -335,7 +386,6 @@ function render(data) {
     }
     if(phase==='guess') map.fitBounds([[11.316,75.93],[11.323,75.943]],{padding:[35,35],animate:false})
     if(phase==='final') {
-      podium()
       const best=Math.max(...players.map(p=>p.total))
       const winners=players.filter(p=>p.total===best)
       el('title').textContent=winners.length>1?'It’s a tie!':winners[0].name+' wins!'
