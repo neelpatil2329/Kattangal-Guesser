@@ -164,6 +164,7 @@ function setup() {
     if(state.phase!=='guess'||state.players[state.me].locked||busy||Date.now()>=deadline) return
     if(pin) pin.setLatLng(e.latlng)
     else pin=dot(e.latlng,colors[state.players[state.me].color])
+    window.gameMotion?.pin(pin)
     updateAction()
   })
 }
@@ -192,6 +193,9 @@ function updateAction() {
     label=state.players.some(p=>p.presence==='left')?'Player left · New room needed':'Waiting for reconnect'
   }
   action.disabled=busy || !enabled || socket.readyState!==1
+  const locked=state.phase==='guess' && self.locked
+  if(locked && !action.classList.contains('locked')) window.gameMotion?.reveal(action)
+  action.classList.toggle('locked',!!locked)
   action.textContent=busy?'Sending…':label
 }
 action.onclick=()=>{
@@ -342,7 +346,10 @@ function render(data) {
         el('history').append(b)
       })
     }
-    if(phase==='review'||phase==='final') review(index)
+    if(phase==='review'||phase==='final'){
+      review(index)
+      window.gameMotion?.reveal(el('title'))
+    }
   }
   updateAction()
   clock()

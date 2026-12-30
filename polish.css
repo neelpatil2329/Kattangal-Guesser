@@ -65,3 +65,18 @@ dialog{max-height:90dvh;overflow:auto;overscroll-behavior:contain}
   #entry #join div{margin:0}
   #entry #join label{width:auto}
 }
+
+#action.locked{opacity:1;background:#154639;color:#baffc5;box-shadow:inset 0 0 0 1px #76ff88}
+#action.locked::before{content:"✓ ";display:inline-block;margin-right:5px}
+@media(prefers-reduced-motion:no-preference){
+  #action.locked::before{animation:kg-check .32s ease-out}
+  #map .leaflet-overlay-pane path[stroke-dasharray]{animation:kg-route .65s ease-out}
+  #podium>div,#breakdown>p,.review{animation:kg-rise .32s ease-out backwards}
+  :is(#podium,#breakdown,#rows)>:nth-child(2){animation-delay:60ms}
+  :is(#podium,#breakdown,#rows)>:nth-child(3){animation-delay:120ms}
+  :is(#breakdown,#rows)>:nth-child(4){animation-delay:180ms}
+  :is(#breakdown,#rows)>:nth-child(5){animation-delay:240ms}
+  @keyframes kg-check{from{scale:.25;opacity:.1}65%{scale:1.3}}
+  @keyframes kg-route{from{stroke-dashoffset:52;opacity:.2}to{stroke-dashoffset:0}}
+  @keyframes kg-rise{from{translate:0 8px;opacity:.15}}
+}

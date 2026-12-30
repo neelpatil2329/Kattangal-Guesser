@@ -134,6 +134,7 @@ toggle.onclick=()=>{
     if(mode==='review'||mode==='ready'||(!loaded && mode!=='preview')) return
     if(pin) pin.setLatLng(e.latlng)
     else pin=L.circleMarker(e.latlng,{color:'#fff',fillColor:'#215ff6',fillOpacity:1}).addTo(overlays)
+    window.gameMotion?.pin(pin)
     byId('position').textContent=e.latlng.lat.toFixed(6)+', '+e.latlng.lng.toFixed(6)+ (mode==='preview'?' · Unscored':'')
     byId('confirm').disabled=false
   })
@@ -322,6 +323,7 @@ confirmPin.onclick=async()=>{
   L.circleMarker(target,{color:'#fff',fillColor:'#ed5221',fillOpacity:1,radius:8}).addTo(overlays)
   map.fitBounds(line.getBounds(),{padding:[32,32],maxZoom:18,animate:false})
   heading.textContent='+'+score.toLocaleString()+' pts'
+  window.gameMotion?.reveal(heading)
   byId('status').textContent=(photo.title?photo.title+' · ':'')+'Blue is your pin. Orange is the camera position.'
   positionText.textContent=Math.round(distance)+' m away · '+total().toLocaleString()+' pts total'
   confirmPin.textContent=rounds.length===5?'See results':'Next photo'
