@@ -11,7 +11,7 @@
   font-display:swap;
 }*{box-sizing:border-box}
 header a.account{
-  margin-left:auto;gap:9px;min-height:48px;padding:0 17px;
+  margin-left:auto;width:48px;height:48px;min-height:48px;padding:0;
   color:#fff;background:#092b25;border:2px solid var(--green);
   box-shadow:0 4px 18px #00191688,0 0 16px #76ff8826;
   font-size:16px;letter-spacing:normal;text-transform:none;white-space:nowrap
@@ -21,7 +21,7 @@ header a.account:is(:hover,:focus-visible) svg{color:inherit}
 @media(max-width:500px){
   body header{font-size:10px;gap:6px;letter-spacing:0}
   header>svg{width:28px}
-  header a.account{gap:6px;padding:0 10px;font-size:13px;min-height:44px}
+  header a.account{width:44px;height:44px;min-height:44px}
   header a.account svg{width:20px}
 }
 body{
