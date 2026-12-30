@@ -1,4 +1,5 @@
 const {randomBytes,createHash,scrypt,timingSafeEqual}=require('node:crypto')
+const rankings=require('./rankings')
 const derive=require('node:util').promisify(scrypt)
 const hash=value=>createHash('sha256').update(value).digest('hex')
 const random=()=>randomBytes(32).toString('hex')
@@ -65,7 +66,7 @@ function result(kind,id,label,rounds,outcome){
   return {kind,id,label,outcome,pins:hits.length,metres:Math.round(hits.reduce((s,r)=>s+r.distance,0)),
     score:rounds.reduce((s,r)=>s+r.score,0)}
 }
-function service(store=storage){
+function service(store=storage,sync=rankings.sync){
   async function edit(id,fn){
     for(let i=0;i<5;i++){
       const snapshot=await store.read(id)
@@ -82,14 +83,18 @@ function service(store=storage){
     const data=(await store.read(s.id))?.data
     return allowed(data,s)?{id:s.id,uid:data.uid,...publicData(data)}:null
   }
-  async function battle(account,match,players,index){
+  async function battle(account,match,players,index,time=Date.now()){
     const player=players[index]
     const best=Math.max(...players.map(p=>p.total))
     const outcome=player.total<best?'Loss':players.filter(p=>p.total===best).length>1?'Tie':'Win'
     const entry=result('battle',match,'Multiplayer',player.rounds,outcome)
-    await edit(account.id,data=>{
-      if(data?.uid===account.uid && addResult(data,entry)) return data
+    const user=await edit(account.id,data=>{
+      if(data?.uid===account.uid && addResult(data,entry)){
+        rankings.record(data.stats.battle,entry,time)
+        return data
+      }
     })
+    if(user?.uid===account.uid && user.stats.battle.listed) await sync(user)
   }
   async function request(body,header){
     const {action,name,password,avatar}=body
@@ -130,6 +135,12 @@ function service(store=storage){
       const snapshot=await store.read(s.id)
       if(!allowed(snapshot?.data,s)) fail(401,'Please sign in again.')
       if(body.confirm!==snapshot.data.name) fail(400,'Enter your username exactly to confirm.')
+      const stats=snapshot.data.stats.battle
+      if(stats.everListed){
+        stats.listed=false
+        stats.revision++
+        await sync(snapshot.data)
+      }
       await store.remove(s.id,snapshot.etag)
       return {user:null,cookie:cookie('',0)}
     }
@@ -139,6 +150,12 @@ function service(store=storage){
         fail(401,'Please sign in again.')
       }
       if(action==='logout') user.sessions=user.sessions.filter(v=>v.key!==s.digest)
+      else if(action==='ranking' && typeof body.listed==='boolean'){
+        const stats=user.stats.battle
+        stats.listed=body.listed
+        stats.everListed=stats.everListed||body.listed
+        stats.revision=(stats.revision||0)+1
+      }
       else if(action==='avatar' && Number.isInteger(avatar) && avatar>=0 && avatar<6) user.avatar=avatar
       else if(action==='solo'){
         const {rounds,mode,gameId}=body
@@ -152,6 +169,7 @@ function service(store=storage){
       } else fail(400,'Invalid request.')
       return user
     })
+    if(action==='ranking') await sync(data)
     return action==='logout'?{user:null,cookie:cookie('',0)}:{user:publicData(data)}
   }
   return {identify,request,battle}

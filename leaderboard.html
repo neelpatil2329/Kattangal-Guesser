@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leaderboard · KattangalGuessr</title>
+<link rel="stylesheet" href="profile.css">
+<link rel="stylesheet" href="leaderboard.css">
+<script defer src="leaderboard.js"></script>
+</head><body>
+<header><a href="index.html">‹ Kattangal<span>Guessr</span></a><a href="profile.html">My profile ↗</a></header>
+<main><section>
+<small>GLOBAL MULTIPLAYER</small>
+<h1>Leaderboard</h1>
+<p>Best five-round score wins. Outright wins break ties.</p>
+<div class="tabs" role="group" aria-label="Ranking period">
+<button id="weekly" aria-pressed="true">This week</button>
+<button id="all" aria-pressed="false">All time</button>
+</div>
+<p id="period"></p>
+<article hidden id="personal"></article>
+<p id="status" role="status">Loading rankings…</p>
+<button id="retry" hidden>Try again</button>
+<table hidden aria-label="Multiplayer rankings"><thead><tr>
+<th>Rank</th><th>Player</th><th>Best</th><th>Wins</th><th>Win rate</th>
+</tr></thead><tbody></tbody></table>
+<p>Only players who join from their profile appear here. Ties count as games played.</p>
+<nav><a class="go" href="battle.html">Play multiplayer</a><a href="profile.html">Manage visibility</a></nav>
+</section></main></body></html>

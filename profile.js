@@ -13,6 +13,9 @@ function display(user){
   fetch('/api/locations?status=1').then(r=>{
     if(r.ok && !ui('dashboard').hidden) ui('manage').hidden=false
   }).catch(()=>{})
+  const listed=!!user.stats.battle.listed
+  ui('ranking').textContent=listed?'Leave leaderboard':'Join leaderboard'
+  ui('ranking').onclick=()=>request({action:'ranking',listed:!listed})
   ui('username').textContent=user.name
   const names=['Tiger','Peacock','Elephant','Frog','Fox','Panda']
   ui('faces').replaceChildren(...['🐯','🦚','🐘','🐸','🦊','🐼'].map((face,avatar)=>{

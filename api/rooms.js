@@ -64,7 +64,7 @@ async function publish(code,room) {
     if(state.phase==='final' && ws.saved!==room.start && room.accounts && !saving) {
       const match=code+'-'+room.start
       const jobs=Object.entries(room.accounts).map(([i,account])=>
-        accounts.battle(account,match,state.players,Number(i)))
+        accounts.battle(account,match,state.players,Number(i),room.start))
       saving=Promise.all(jobs).then(()=>{
         for(const peer of sockets.clients) if(peer.code===code) peer.saved=room.start
       }).catch(()=>console.warn('Retrying profile update'))
