@@ -24,7 +24,7 @@ window.gameMotion=(()=>{
     reveal(element){
       play(element,[
         {textShadow:'0 0 0 transparent',color:'#fff'},
-        {textShadow:'0 0 16px #76ff88aa',color:'#76ff88',offset:.32},
+        {textShadow:'0 0 16px #ffb952aa',color:'#ffb952',offset:.32},
         {}
       ],650)
     }

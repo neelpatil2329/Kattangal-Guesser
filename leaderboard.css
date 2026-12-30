@@ -1,16 +1,16 @@
-.tabs{display:flex;gap:8px;background:#06191c;padding:6px;border-radius:16px}
+.tabs{display:flex;gap:8px;background:#211812;padding:6px;border-radius:16px}
 .tabs button{flex:1;border:none;outline:none;background:transparent}
-.tabs button[aria-pressed=true]{background:#76ff88;color:#05221b}
+.tabs button[aria-pressed=true]{background:#ffb952;color:#211812}
 .tabs button:focus-visible{outline:2px solid white}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:14px 6px;border-bottom:1px solid #ffffff24}
-th{font-size:13px;color:#bcd7d1}
+th{font-size:13px;color:#e3d3bf}
 :is(td,th):nth-child(2){text-align:left;overflow-wrap:anywhere}
-td:first-child{color:#76ff88;font-weight:700;text-align:center}
+td:first-child{color:#ffb952;font-weight:700;text-align:center}
 td:nth-child(3){font-weight:700}
 tbody tr:first-child td:first-child{color:#ffd17e}
-tr.mine{background:#76ff8817}
-#personal{margin-bottom:18px;border-left:3px solid #76ff88}
+tr.mine{background:#ffb95217}
+#personal{margin-bottom:18px;border-left:3px solid #ffb952}
 @media(max-width:540px){
 section{padding:15px 10px}
 table{font-size:13px;table-layout:fixed}

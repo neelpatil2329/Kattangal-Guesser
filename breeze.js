@@ -1,6 +1,7 @@
 // The palm crowns are anchored in the original 1672 x 941 landscape.
 ;(()=>{
   const canvas=document.getElementById('breeze')
+  const sky=document.getElementById('sunset')
   const ctx=canvas.getContext('2d')
   if(!ctx) return
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -128,8 +129,10 @@
     canvas.height=Math.round(height*dpr)
     ctx.setTransform(dpr,0,0,dpr,0,0)
     scale=Math.max(width*1.04/1672,height*1.04/941)
-    left=(width*1.04-1672*scale)*(matchMedia('(max-width:700px)').matches ? .73 : .5)-width*.02
+    const horizon=parseFloat(getComputedStyle(canvas).getPropertyValue('--horizon'))/100
+    left=(width*1.04-1672*scale)*horizon-width*.02
     top=(height-941*scale)/2
+    Object.assign(sky.style,{width:1672*scale+'px',height:941*scale+'px',left:left+'px',top:top+'px'})
     draw()
   }
   function tick(now){

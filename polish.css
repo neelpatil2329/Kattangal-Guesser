@@ -1,22 +1,22 @@
 /* Shared interactions keep controls in place when the game board expands. */
 :where(button,a,input,select,summary,[tabindex]):focus-visible{
-  outline:3px solid #b5ffbc;outline-offset:3px
+  outline:3px solid #ffdfa1;outline-offset:3px
 }
 :where(button,a,select,input){touch-action:manipulation}
 dialog{max-height:90dvh;overflow:auto;overscroll-behavior:contain}
 #clock,#total,#score,td{font-variant-numeric:tabular-nums}
 #clock.urgent{color:#ffb184}
-#progress i.active{box-shadow:0 0 10px #76ff883d}
-#swap{min-height:44px;background:#092427;color:#76ff88;border-color:#76ff88}
-#online{background:#76ff88;color:#051619}
+#progress i.active{box-shadow:0 0 10px #ffb9523d}
+#swap{min-height:44px;background:#372721;color:#ffb952;border-color:#ffb952}
+#online{background:#ffb952;color:#211812}
 #breakdown p{padding-bottom:8px;border-bottom:1px solid #ffffff21}
 #stats article,#personal,#entry,main>section:only-child{box-shadow:0 12px 34px #00101233}
 #ranking{flex:1;min-width:0}
 #history .record{gap:12px;flex-wrap:wrap}
 #history .record b{white-space:normal}
 @media(hover:hover){
-  tbody tr:hover{background:#76ff8810}
-  #list button:hover,#tools button:hover,#entry button:hover:enabled{border-color:#76ff88}
+  tbody tr:hover{background:#ffb95210}
+  #list button:hover,#tools button:hover,#entry button:hover:enabled{border-color:#ffb952}
 }
 @media(prefers-reduced-motion:no-preference){
   button,nav a,select{transition:background-color .16s,border-color .16s,box-shadow .16s,filter .16s,transform .16s}
@@ -66,7 +66,7 @@ dialog{max-height:90dvh;overflow:auto;overscroll-behavior:contain}
   #entry #join label{width:auto}
 }
 
-#action.locked{opacity:1;background:#154639;color:#baffc5;box-shadow:inset 0 0 0 1px #76ff88}
+#action.locked{opacity:1;background:#69432a;color:#ffdfa1;box-shadow:inset 0 0 0 1px #ffb952}
 #action.locked::before{content:"✓ ";display:inline-block;margin-right:5px}
 @media(prefers-reduced-motion:no-preference){
   #action.locked::before{animation:kg-check .32s ease-out}
