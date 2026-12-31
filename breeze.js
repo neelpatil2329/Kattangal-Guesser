@@ -7,10 +7,14 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const {sin,cos,PI}=Math
   let width,height,scale,left,top,time=0,last=0,frame=0
+  // Canopy centre, horizontal and vertical radii, optional stem x in village.webp.
   const crowns=[
-    [774,712,79],[936,482,61],[1069,476,58],[992,559,42],
-    [772,431,30],[915,375,28],[1165,311,28],[1235,276,26],
-    [1280,293,26],[1420,277,26],[1514,239,42]
+    [777,716,101,89],[936,496,78,74],[1072,479,62,68],[994,562,44],
+    [645,541,47],[704,490,36],[771,436,37],[825,417,26],[851,385,26],
+    [918,376,35],[986,372,24],[1033,344,24],[1110,316,27],[1162,322,34],
+    [1230,280,29],[1280,298,29],[1391,290,26],[1417,280,30],[1515,245,49],
+    [1410,75,166,146,1530],[194,28,139,110,144],
+    [112,788,210,156,92],[966,881,115,86,973]
   ]
   // Use the original landscape as the only source of colour, below the mist.
   const grove=document.getElementById('grove')
@@ -39,7 +43,9 @@
             uv=joint.xy/size;
             float t=clock-joint.x*.0016-abs(joint.w)*.16;
             float gust=.54*sin(1.6*t)+.31*sin(2.8*t+.7)+.15*sin(4.9*t);
-            float lift=joint.w*(.46*gust+.12*sin(4.*t+joint.y*.07));
+            float flutter=sin(5.2*t+joint.y*.055+joint.w*2.);
+            gust+=.10*flutter;
+            float lift=joint.w*(.48*gust+.14*flutter);
             vec2 point=uv+joint.z*vec2(gust,lift)/size;
             gl_Position=vec4(point*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
           }`)
@@ -60,15 +66,15 @@
 
         // Precompute the bend once. Fix the stem and taper to zero outside each crown.
         const vertices=[],indices=[],cols=209,rows=118
-        const trees=[...crowns,[1390,83,155,135,1535],[222,25,109,96,151]]
         for(let j=0;j<=rows;j++) for(let i=0;i<=cols;i++){
           const x=i*8,y=j*941/rows
           let bend=0,side=0
-          for(const [cx,cy,r,h=r,root=cx] of trees){
+          for(const [cx,cy,r,h=r,root=cx] of crowns){
             const dx=(x-cx)/r,dy=(y-cy)/h,d=dx*dx+dy*dy
             if(d>=1.6) continue
             const reach=Math.min(1,Math.abs(x-root)/r*1.7+Math.max(0,-dy))
-            const weight=Math.min(7,r*.075)*reach*Math.min(1,(1.6-d)*.96)
+            const edge=Math.min(1,x/32,(1672-x)/32,y/24,(941-y)/24)
+            const weight=edge*Math.min(9,r*.085)*reach*Math.min(1,(1.6-d)*.96)
             if(weight>bend){bend=weight;side=(x-root)/r}
           }
           const k=vertices.length/4
@@ -98,7 +104,7 @@
       grove.addEventListener('webglcontextrestored',build)
       build()
     }
-    photo.src='hills.webp'
+    photo.src='village.webp'
   }
   function air(){
     for(let i=0;i<9;i++){
