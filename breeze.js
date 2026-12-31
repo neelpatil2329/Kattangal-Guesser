@@ -17,7 +17,7 @@
     [112,788,210,156,92],[966,881,115,86,973]
   ]
   // Use the original landscape as the only source of colour, below the mist.
-  const grove=document.getElementById('grove')
+  let grove=document.getElementById('grove')
   // Switch the village lighting once per daylight boundary, never per frame.
   const daylight=document.createElement('canvas')
   daylight.id='daylight'
@@ -72,9 +72,54 @@
       }
       reduced.addEventListener('change',enableMotion)
       enableMotion()
+      // Keep the painted fronds moving on browsers without WebGL.
+      // Cache feathered crowns once per lighting change, then pivot at the stem.
+      function startCanvas(){
+        const layer=document.createElement('canvas')
+        layer.width=grove.width
+        layer.height=grove.height
+        const paint=layer.getContext('2d')
+        if(!paint) return
+        grove.replaceWith(layer)
+        layer.id='grove'
+        grove=layer
+        let patches
+        refresh=()=>{
+          patches=crowns.map(([x,y,r,h=r,root=x])=>{
+            const patch=document.createElement('canvas')
+            patch.width=2*r
+            patch.height=2*h
+            const brush=patch.getContext('2d')
+            brush.drawImage(source,r-x,h-y)
+            brush.translate(r,h)
+            brush.scale(r,h)
+            const mask=brush.createRadialGradient(0,0,.58,0,0,1)
+            mask.addColorStop(0,'black')
+            mask.addColorStop(1,'transparent')
+            brush.globalCompositeOperation='destination-in'
+            brush.fillStyle=mask
+            brush.fillRect(-1,-1,2,2)
+            return {patch,x,y,r,h,root}
+          })
+          renderGrove(time)
+        }
+        renderGrove=t=>{
+          paint.drawImage(source,0,0)
+          for(const {patch,x,y,r,h,root} of patches){
+            const phase=t-x*.0024
+            const angle=.085*sin(1.85*phase)+.022*sin(3.4*phase+y*.02)
+            paint.save()
+            paint.translate(root,y)
+            paint.rotate(angle)
+            paint.drawImage(patch,x-root-r,-h)
+            paint.restore()
+          }
+        }
+        refresh()
+      }
       function startRenderer(){
         const gl=grove.getContext('webgl',{antialias:false,depth:false})
-        if(!gl) return
+        if(!gl) return startCanvas()
         function build(){
           const program=gl.createProgram()
           function attach(type,source){
@@ -91,11 +136,12 @@
             void main(){
               vec2 size=vec2(1672.,941.);
               uv=joint.xy/size;
-              float t=clock-joint.x*.0016-abs(joint.w)*.16;
-              float gust=.54*sin(1.6*t)+.31*sin(2.8*t+.7)+.15*sin(4.9*t);
-              float flutter=sin(5.2*t+joint.y*.055+joint.w*2.);
-              gust+=.10*flutter;
-              float lift=joint.w*(.48*gust+.14*flutter);
+              // A passing gust bends the frond first, then the tips follow.
+              float t=clock-joint.x*.0024-abs(joint.w)*.32;
+              float gust=.80*sin(1.85*t)+.20*sin(3.4*t+joint.y*.012);
+              float flutter=sin(5.8*t+joint.y*.065+joint.w*2.);
+              gust+=.11*flutter;
+              float lift=joint.w*(.68*gust+.19*flutter);
               vec2 point=uv+joint.z*vec2(gust,lift)/size;
               gl_Position=vec4(point*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
             }`)
@@ -105,7 +151,7 @@
             varying mediump vec2 uv;
             void main(){gl_FragColor=texture2D(scene,uv);}`)
           gl.linkProgram(program)
-          if(!gl.getProgramParameter(program,gl.LINK_STATUS)) return
+          if(!gl.getProgramParameter(program,gl.LINK_STATUS)) return startCanvas()
           gl.useProgram(program)
           const texture=gl.createTexture()
           gl.bindTexture(gl.TEXTURE_2D,texture)
@@ -124,7 +170,7 @@
               if(d>=1.6) continue
               const reach=Math.min(1,Math.abs(x-root)/r*1.7+Math.max(0,-dy))
               const edge=Math.min(1,x/32,(1672-x)/32,y/24,(941-y)/24)
-              const weight=edge*Math.min(9,r*.085)*reach*Math.min(1,(1.6-d)*.96)
+              const weight=edge*Math.min(14,r*.132)*reach*Math.min(1,(1.6-d)*1.15)
               if(weight>bend){bend=weight;side=(x-root)/r}
             }
             const k=vertices.length/4
