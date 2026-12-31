@@ -1,8 +1,9 @@
 .landscape{--horizon:50%;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#grove{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--horizon) center}
 #breeze{position:absolute;inset:0;width:100%;height:100%}
-.landscape::before{
-  content:"";position:absolute;inset:-2%;
-  background:url(hills.png) var(--horizon) center/cover;filter:saturate(.78) brightness(.92)
+.hills{
+  position:absolute;inset:-2%;
+  background:url(hills.webp) var(--horizon) center/cover;filter:saturate(.78) brightness(.92)
 }
 @media(prefers-reduced-motion:no-preference){
   .clouds{animation:cloud-drift 40s ease-in-out infinite alternate}
@@ -28,7 +29,7 @@ header{font:550 13px Space,sans-serif;text-transform:uppercase;letter-spacing:.1
 header>svg{color:var(--accent);width:32px}
 header a,#motion{
   justify-content:center;width:46px;height:46px;border-radius:50%;
-  border:1px solid #effffb4a;background:#092126aa;backdrop-filter:blur(12px)
+  border:1px solid #effffb4a;background:#092126aa
 }
 .theme-picker{margin-left:auto;position:relative;display:grid;place-items:center}
 .theme-picker svg{display:none}
@@ -42,7 +43,7 @@ main p{font-size:clamp(17px,1.5vw,23px);color:#e2edeb;margin:1.1em 0 1.6em}
 nav{display:grid;grid-template-columns:1fr 1fr;gap:11px;width:min(100%,490px)}
 nav a{
   padding:15px 17px;gap:14px;line-height:1.25;border:1px solid #d6f2ea40;
-  border-radius:16px;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(12px);
+  border-radius:16px;background:color-mix(in srgb,var(--panel) 88%,transparent);
   font:560 18px/1.2 Outfit,sans-serif
 }
 nav svg{flex:none;color:var(--accent);width:23px;height:23px}
@@ -121,7 +122,7 @@ form button{width:100%;border-radius:12px;justify-content:center;padding:12px;fo
 #theme:hover{border-color:var(--accent)}
 .weather,.mist,.stars{position:absolute;inset:0;pointer-events:none}
 .mist,.stars,.moon{opacity:0}
-[data-scene="morning"] .landscape::before{filter:brightness(1.16) saturate(.66)}
+[data-scene="morning"] .hills{filter:brightness(1.16) saturate(.66)}
 [data-scene="morning"] .weather{background:linear-gradient(#a1cdc85e,#f5dcbb42 24%,transparent 62%)}
 [data-scene="morning"] #sunset{opacity:.4}
 [data-scene="morning"] .mist{
@@ -130,14 +131,14 @@ form button{width:100%;border-radius:12px;justify-content:center;padding:12px;fo
     radial-gradient(ellipse 35% 6% at 73% 40%,#edf6f470,transparent),
     radial-gradient(ellipse 25% 7% at 48% 48%,#dceeeb55,transparent)
 }
-[data-scene="day"] .landscape::before{filter:brightness(1.3) saturate(.93)}
+[data-scene="day"] .hills{filter:brightness(1.3) saturate(.93)}
 [data-scene="day"] #sunset{opacity:.25}
 [data-scene="day"] #sunset circle,[data-scene="day"] #sunset rect{opacity:0}
 [data-scene="day"] .weather{
   background:linear-gradient(#4daada88,#b8e4f569 23%,#a1dcd72b 35%,transparent 65%);
   mix-blend-mode:screen
 }
-[data-scene="night"] .landscape::before{filter:brightness(.79) saturate(.8)}
+[data-scene="night"] .hills{filter:brightness(.79) saturate(.8)}
 [data-scene="night"] #sunset{opacity:0}
 [data-scene="night"] .weather{
   background:linear-gradient(#060d24ed,#0d193ade 23%,#101d443d 49%,transparent 78%),
@@ -174,7 +175,7 @@ form button{width:100%;border-radius:12px;justify-content:center;padding:12px;fo
   .utilities{gap:8px}
 }
 @media(prefers-reduced-motion:no-preference){
-  .weather>*,.landscape::before,#sunset{transition:opacity 1.2s,filter 1.2s}
+  .weather>*,.hills,#sunset{transition:opacity 1.2s,filter 1.2s}
   [data-scene="morning"] .mist{animation:valley-mist 30s ease-in-out infinite alternate}
   [data-scene="night"] .stars{animation:starlight 5s ease-in-out infinite alternate}
   .paused .weather>*{animation-play-state:paused}

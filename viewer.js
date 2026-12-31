@@ -5,13 +5,22 @@ let scale=1, base=1, x=0, y=0, currentURL
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 
 // Keep the image covering the viewport, including at the ends of a partial panorama.
+let drawFrame=0
 function draw(){
+  if(drawFrame) return
+  drawFrame=requestAnimationFrame(()=>{
+    drawFrame=0
+    paint()
+  })
+}
+function paint(){
   if(!image.naturalWidth) return
   const factor=base*scale
   x=clamp(x,view.clientWidth-image.naturalWidth*factor,0)
   y=clamp(y,view.clientHeight-image.naturalHeight*factor,0)
   image.style.transform='translate('+x+'px,'+y+'px) scale('+factor+')'
-  byId('zoom').value=Number(scale.toFixed(1))+'×'
+  const caption=Number(scale.toFixed(1))+'×'
+  if(byId('zoom').value!==caption) byId('zoom').value=caption
 }
 function reset(){
   if(!image.naturalWidth) return
@@ -96,12 +105,12 @@ image.onerror=()=>{
   if(currentURL) {
     URL.revokeObjectURL(currentURL)
     currentURL=null
-    image.src='hills.png'
+    image.src='hills.webp'
     image.alt='Illustrated hillside town at dusk'
     alert('Could not open that photo. Try a JPEG, PNG or WebP.')
   } else byId('status').textContent='Illustration unavailable. Open a photo to try the viewer.'
 }
-image.src='hills.png'
+image.src='hills.webp'
 byId('choose').onclick=()=>byId('file').click()
 byId('file').onchange=e=>{
   const file=e.target.files[0]

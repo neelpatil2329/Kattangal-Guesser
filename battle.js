@@ -82,8 +82,10 @@ function connect(msg) {
     }
     error('')
     retry=0
-    sessionStorage.setItem('kg-room',data.code)
-    history.replaceState(null,'','?room='+data.code)
+    if(state?.code!==data.code){
+      sessionStorage.setItem('kg-room',data.code)
+      history.replaceState(null,'','?room='+data.code)
+    }
     if(pendingPin) {
       if(data.phase!=='guess'||data.index!==pendingPin.index||data.match!==pendingPin.match||data.players[data.me].locked) pendingPin=null
       else busy=true
@@ -141,9 +143,25 @@ function inviteURL(){
   url.searchParams.set('room',state.code)
   return url.href
 }
-el('qr').onclick=()=>{
+function loadQR(){
+  if(window.qrcode) return Promise.resolve()
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src='vendor/qrcode.js'
+    script.onload=resolve
+    script.onerror=reject
+    document.head.append(script)
+  })
+}
+el('qr').onclick=async()=>{
   if(location.protocol==='file:') return error('Use the hosted game to share a QR invitation.')
   try{
+    if(!window.qrcode){
+      el('qr').disabled=true
+      el('qr').textContent='Loading…'
+      await loadQR()
+    }
+    if(state?.phase!=='lobby'||leaving) return
     const qr=qrcode(0,'M')
     qr.addData(inviteURL(),'Byte')
     qr.make()
@@ -160,6 +178,7 @@ el('qr').onclick=()=>{
     el('qrCode').textContent=state.code
     el('qrDialog').showModal()
   }catch{error('QR code unavailable. Copy the invite link instead.')}
+  finally{el('qr').disabled=false;el('qr').textContent='Show QR code'}
 }
 el('link').onclick=async()=>{
   try{
@@ -375,18 +394,26 @@ function paintReveal(){
     const fall=progress(age/310)
     const line=progress((age-240)/440)
     const count=progress((age-300)/880)
-    if(marker){
+    if(marker && !entry.landed){
+      entry.landed=fall===1
       marker.style.opacity=String(progress(fall*4))
       marker.style.transform=fall===1?'':'translateY('+(-36*(1-fall)**2+4*Math.sin(fall*Math.PI))+'px)'
     }
-    if(path){
+    if(path && !entry.drawn){
+      entry.drawn=line===1
       path.style.opacity=line===0?'0':'.94'
       path.style.strokeDashoffset=String(1-line)
     }
-    if(halo) halo.style.opacity=settled?'1':'0'
+    if(halo && (settled||!halo.style.opacity)) halo.style.opacity=settled?'1':'0'
     const row=reviewRows.get(player.id)
     if(!row) continue
     const earned=count===1?round.score:Math.floor(round.score*(1-(1-count)**3))
+    // Don't rewrite waiting or finished rows on every animation frame.
+    const waiting=age<0,highlight=closest&&settled
+    if(row.earned===earned && row.waiting===waiting && row.highlight===highlight) continue
+    row.earned=earned
+    row.waiting=waiting
+    row.highlight=highlight
     const score=(player.total-round.score+earned).toLocaleString('en-US')
     const text=[row.offline,player.id===0?'HOST':'',closest&&settled?'Closest':'',
       age<0?'Revealing…':round.distance+' m · +'+earned.toLocaleString('en-US')].filter(Boolean).join(' · ')
@@ -531,17 +558,20 @@ function render(data) {
   clock()
 }
 function clock() {
-  if(!state) return
+  if(!state || document.hidden) return
   const left=Math.max(0,Math.ceil((deadline-Date.now())/1000))
-  el('clock').textContent=state.phase==='lobby'?state.players.length+' / 6':
+  const caption=state.phase==='lobby'?state.players.length+' / 6':
     state.phase==='final'?'Final':'R'+(state.index+1)+'/5 · '+left+'s'
+  if(el('clock').textContent!==caption) el('clock').textContent=caption
+  if(state.phase==='lobby'||state.phase==='final') return
   const length=state.phase==='guess'?state.seconds:state.phase==='study'?10:8
   el('timer').value=Math.max(0,(deadline-Date.now())/(length*1000))
   el('timer').classList.toggle('urgent',left<=5)
   el('clock').classList.toggle('urgent',state.phase==='guess' && left<=5)
   if(!left && state.phase==='guess') action.disabled=true
 }
-setInterval(clock,200)
+document.addEventListener('visibilitychange',clock)
+setInterval(()=>{if(state?.phase==='guess'||state?.phase==='study'||state?.phase==='review') clock()},200)
 if(initial && /^[A-Z2-9]{6}$/.test(initial)) {
   el('code').value=initial
   if(sessionStorage.getItem('kg-room')===initial) connect({type:'join',code:initial})

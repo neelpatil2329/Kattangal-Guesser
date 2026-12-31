@@ -57,10 +57,17 @@ function send(ws,data) {
   if(ws.readyState===1) ws.send(JSON.stringify(data))
 }
 async function publish(code,room) {
-  let saving
+  // Scores, visible guesses and the clock are identical for every seat.
+  // Build the public snapshot once, then attach only each recipient's seat.
+  let saving,state,signature
   for(const ws of sockets.clients) {
-    if(ws.code!==code) continue
-    const state=game.view(room,ws.key,Date.now())
+    if(ws.code!==code || ws.readyState!==1) continue
+    const me=room.players.indexOf(ws.key)
+    if(me<0) continue
+    if(!state){
+      state=game.view(room,ws.key,Date.now())
+      signature=JSON.stringify({...state,now:0,me:0})
+    }
     if(state.phase==='final' && ws.saved!==room.start && room.accounts && !saving) {
       const match=code+'-'+room.start
       const jobs=Object.entries(room.accounts).map(([i,account])=>
@@ -69,10 +76,10 @@ async function publish(code,room) {
         for(const peer of sockets.clients) if(peer.code===code) peer.saved=room.start
       }).catch(()=>console.warn('Retrying profile update'))
     }
-    const signature=JSON.stringify({...state,now:0})
-    if(ws.last!==signature) {
+    if(ws.last!==signature || ws.lastSeat!==me) {
       ws.last=signature
-      send(ws,{code,...state})
+      ws.lastSeat=me
+      send(ws,{code,...state,me})
     }
     // Never let a reaction refresh the map, clock or pending guess.
     if(!ws.supportsReactions) continue

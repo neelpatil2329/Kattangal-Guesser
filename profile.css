@@ -3,7 +3,7 @@ details{margin-top:26px;color:#ffbcaa}
 summary{cursor:pointer}
 #delete{margin-top:12px;color:#ffbcaa}
 [hidden]{display:none!important}
-body{margin:0 auto;width:min(92%,840px);background:linear-gradient(#06181eb8,#06181eee),url(hills.png) center/cover fixed var(--tint,#bdc5c7);background-blend-mode:normal,multiply;color:white;font:16px/1.45 Space,system-ui,sans-serif}
+body{margin:0 auto;width:min(92%,840px);background:linear-gradient(#06181eb8,#06181eee),url(hills.webp) center/cover fixed var(--tint,#bdc5c7);background-blend-mode:normal,multiply;color:white;font:16px/1.45 Space,system-ui,sans-serif}
 header,nav,#faces,.record{display:flex;align-items:center;justify-content:space-between;gap:8px}
 header{padding:26px 0}
 header a{font:650 clamp(18px,4vw,26px) Outfit,sans-serif;letter-spacing:-.025em}

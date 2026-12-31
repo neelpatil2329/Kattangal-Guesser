@@ -55,5 +55,7 @@
   })
   document.addEventListener('visibilitychange',()=>{if(!document.hidden) apply()})
   window.addEventListener('pageshow',apply)
-  setInterval(()=>{if(!document.hidden && choice==='auto') apply()},30000)
+  setInterval(()=>{
+    if(!document.hidden && choice==='auto' && root.dataset.scene!==phase(new Date())) apply()
+  },30000)
 })()

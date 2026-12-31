@@ -174,7 +174,7 @@ function practice() {
     const left = Math.ceil((deadline-Date.now())/1000)
     ui('clock').classList.toggle('urgent',left<=5)
     if (left <= 0) finish(true)
-    else ui('clock').textContent = left+' s'
+    else if(ui('clock').textContent!==left+' s') ui('clock').textContent = left+' s'
   }
   map.on('click',e => {
     if (phase !== 'guess') return
