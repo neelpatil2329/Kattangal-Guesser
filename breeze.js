@@ -18,91 +18,147 @@
   ]
   // Use the original landscape as the only source of colour, below the mist.
   const grove=document.getElementById('grove')
-  let renderGrove=()=>{},started=false
+  // Switch the village lighting once per daylight boundary, never per frame.
+  const daylight=document.createElement('canvas')
+  daylight.id='daylight'
+  daylight.width=grove.width
+  daylight.height=grove.height
+  grove.before(daylight)
+  function unlitVillage(photo){
+    const paint=daylight.getContext('2d')
+    paint.drawImage(photo,0,0)
+    // Only the village below the skyline. Match bright amber light and its
+    // softer reflections, leaving the red roof tiles and green palms intact.
+    const patch=paint.getImageData(750,300,922,641)
+    const p=patch.data
+    const ramp=t=>Math.max(0,Math.min(1,t))
+    for(let i=0;i<p.length;i+=4){
+      const r=p[i],g=p[i+1],b=p[i+2]
+      if(r<95||r<=g||g<=b) continue
+      const x=750+i/4%922,y=300+Math.floor(i/4/922)
+      const road=y>655 || (y>560 && x<1270 && y<620)
+      const amber=ramp((r-b-27)/45)*ramp((g-b-4)/22)
+      const a=amber*ramp((r-95)/85)*ramp((g/r-.29)/.21)
+      const shade=road?g*.62:19+g*.22
+      p[i]+=a*(shade-r)
+      p[i+1]+=a*(shade+13-g)
+      p[i+2]+=a*(shade+19-b)
+    }
+    paint.putImageData(patch,750,300)
+  }
+  let renderGrove=()=>{}
   function loadGrove(){
-    started=true
     const photo=new Image()
     photo.onload=()=>{
-      const gl=grove.getContext('webgl',{antialias:false,depth:false})
-      if(!gl) return
-      function build(){
-        const program=gl.createProgram()
-        function attach(type,source){
-          const shader=gl.createShader(type)
-          gl.shaderSource(shader,source)
-          gl.compileShader(shader)
-          gl.attachShader(program,shader)
-          gl.deleteShader(shader)
+      const root=document.documentElement
+      const isDay=()=>['morning','day'].includes(root.dataset.scene)
+      let source,refresh=()=>{}
+      function lighting(){
+        const next=isDay()?daylight:photo
+        if(source===next) return
+        if(next===daylight&&!daylight.dataset.ready){
+          unlitVillage(photo)
+          daylight.dataset.ready='true'
         }
-        attach(gl.VERTEX_SHADER,`
-          attribute vec4 joint;
-          uniform float clock;
-          varying mediump vec2 uv;
-          void main(){
-            vec2 size=vec2(1672.,941.);
-            uv=joint.xy/size;
-            float t=clock-joint.x*.0016-abs(joint.w)*.16;
-            float gust=.54*sin(1.6*t)+.31*sin(2.8*t+.7)+.15*sin(4.9*t);
-            float flutter=sin(5.2*t+joint.y*.055+joint.w*2.);
-            gust+=.10*flutter;
-            float lift=joint.w*(.48*gust+.14*flutter);
-            vec2 point=uv+joint.z*vec2(gust,lift)/size;
-            gl_Position=vec4(point*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
-          }`)
-        attach(gl.FRAGMENT_SHADER,`
-          precision mediump float;
-          uniform sampler2D scene;
-          varying mediump vec2 uv;
-          void main(){gl_FragColor=texture2D(scene,uv);}`)
-        gl.linkProgram(program)
-        if(!gl.getProgramParameter(program,gl.LINK_STATUS)) return
-        gl.useProgram(program)
-        const texture=gl.createTexture()
-        gl.bindTexture(gl.TEXTURE_2D,texture)
-        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
-        for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])
-          gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE)
-        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,photo)
-
-        // Precompute the bend once. Fix the stem and taper to zero outside each crown.
-        const vertices=[],indices=[],cols=209,rows=118
-        for(let j=0;j<=rows;j++) for(let i=0;i<=cols;i++){
-          const x=i*8,y=j*941/rows
-          let bend=0,side=0
-          for(const [cx,cy,r,h=r,root=cx] of crowns){
-            const dx=(x-cx)/r,dy=(y-cy)/h,d=dx*dx+dy*dy
-            if(d>=1.6) continue
-            const reach=Math.min(1,Math.abs(x-root)/r*1.7+Math.max(0,-dy))
-            const edge=Math.min(1,x/32,(1672-x)/32,y/24,(941-y)/24)
-            const weight=edge*Math.min(9,r*.085)*reach*Math.min(1,(1.6-d)*.96)
-            if(weight>bend){bend=weight;side=(x-root)/r}
-          }
-          const k=vertices.length/4
-          vertices.push(x,y,bend,side)
-          if(i&&j) indices.push(k-cols-2,k-cols-1,k,k,k-1,k-cols-2)
-        }
-        function upload(target,data){
-          gl.bindBuffer(target,gl.createBuffer())
-          gl.bufferData(target,data,gl.STATIC_DRAW)
-        }
-        upload(gl.ARRAY_BUFFER,new Float32Array(vertices))
-        upload(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices))
-        const joint=gl.getAttribLocation(program,'joint')
-        gl.enableVertexAttribArray(joint)
-        gl.vertexAttribPointer(joint,4,gl.FLOAT,false,0,0)
-        const clock=gl.getUniformLocation(program,'clock')
-        renderGrove=t=>{
-          gl.uniform1f(clock,t)
-          gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0)
-        }
-        renderGrove(time)
+        source=next
+        refresh()
       }
-      grove.addEventListener('webglcontextlost',event=>{
-        event.preventDefault()
-        renderGrove=()=>{}
-      })
-      grove.addEventListener('webglcontextrestored',build)
-      build()
+      lighting()
+      new MutationObserver(lighting).observe(root,{attributes:true,attributeFilter:['data-scene']})
+      function enableMotion(){
+        if(reduced.matches) return
+        reduced.removeEventListener('change',enableMotion)
+        startRenderer()
+      }
+      reduced.addEventListener('change',enableMotion)
+      enableMotion()
+      function startRenderer(){
+        const gl=grove.getContext('webgl',{antialias:false,depth:false})
+        if(!gl) return
+        function build(){
+          const program=gl.createProgram()
+          function attach(type,source){
+            const shader=gl.createShader(type)
+            gl.shaderSource(shader,source)
+            gl.compileShader(shader)
+            gl.attachShader(program,shader)
+            gl.deleteShader(shader)
+          }
+          attach(gl.VERTEX_SHADER,`
+            attribute vec4 joint;
+            uniform float clock;
+            varying mediump vec2 uv;
+            void main(){
+              vec2 size=vec2(1672.,941.);
+              uv=joint.xy/size;
+              float t=clock-joint.x*.0016-abs(joint.w)*.16;
+              float gust=.54*sin(1.6*t)+.31*sin(2.8*t+.7)+.15*sin(4.9*t);
+              float flutter=sin(5.2*t+joint.y*.055+joint.w*2.);
+              gust+=.10*flutter;
+              float lift=joint.w*(.48*gust+.14*flutter);
+              vec2 point=uv+joint.z*vec2(gust,lift)/size;
+              gl_Position=vec4(point*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
+            }`)
+          attach(gl.FRAGMENT_SHADER,`
+            precision mediump float;
+            uniform sampler2D scene;
+            varying mediump vec2 uv;
+            void main(){gl_FragColor=texture2D(scene,uv);}`)
+          gl.linkProgram(program)
+          if(!gl.getProgramParameter(program,gl.LINK_STATUS)) return
+          gl.useProgram(program)
+          const texture=gl.createTexture()
+          gl.bindTexture(gl.TEXTURE_2D,texture)
+          gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+          for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])
+            gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE)
+
+
+          // Precompute the bend once. Fix the stem and taper to zero outside each crown.
+          const vertices=[],indices=[],cols=209,rows=118
+          for(let j=0;j<=rows;j++) for(let i=0;i<=cols;i++){
+            const x=i*8,y=j*941/rows
+            let bend=0,side=0
+            for(const [cx,cy,r,h=r,root=cx] of crowns){
+              const dx=(x-cx)/r,dy=(y-cy)/h,d=dx*dx+dy*dy
+              if(d>=1.6) continue
+              const reach=Math.min(1,Math.abs(x-root)/r*1.7+Math.max(0,-dy))
+              const edge=Math.min(1,x/32,(1672-x)/32,y/24,(941-y)/24)
+              const weight=edge*Math.min(9,r*.085)*reach*Math.min(1,(1.6-d)*.96)
+              if(weight>bend){bend=weight;side=(x-root)/r}
+            }
+            const k=vertices.length/4
+            vertices.push(x,y,bend,side)
+            if(i&&j) indices.push(k-cols-2,k-cols-1,k,k,k-1,k-cols-2)
+          }
+          function upload(target,data){
+            gl.bindBuffer(target,gl.createBuffer())
+            gl.bufferData(target,data,gl.STATIC_DRAW)
+          }
+          upload(gl.ARRAY_BUFFER,new Float32Array(vertices))
+          upload(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices))
+          const joint=gl.getAttribLocation(program,'joint')
+          gl.enableVertexAttribArray(joint)
+          gl.vertexAttribPointer(joint,4,gl.FLOAT,false,0,0)
+          const clock=gl.getUniformLocation(program,'clock')
+          renderGrove=t=>{
+            gl.uniform1f(clock,t)
+            gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0)
+          }
+          refresh=()=>{
+            gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source)
+            renderGrove(time)
+          }
+          refresh()
+        }
+        grove.addEventListener('webglcontextlost',event=>{
+          event.preventDefault()
+          refresh=()=>{}
+          renderGrove=()=>{}
+        })
+        grove.addEventListener('webglcontextrestored',build)
+        build()
+      }
     }
     photo.src='village.webp'
   }
@@ -175,7 +231,6 @@
   function sync(){
     cancelAnimationFrame(frame)
     grove.style.visibility=reduced.matches?"hidden":"visible"
-    if(!reduced.matches&&!started) loadGrove()
     last=0
     if(reduced.matches) ctx.clearRect(0,0,width,height)
     if(!reduced.matches&&!document.hidden&&!document.body.classList.contains('paused'))
@@ -185,6 +240,7 @@
   new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']})
   reduced.addEventListener('change',sync)
   document.addEventListener('visibilitychange',sync)
+  loadGrove()
   resize()
   sync()
 })()

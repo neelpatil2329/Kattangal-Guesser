@@ -1,5 +1,8 @@
 .landscape{--horizon:50%;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-#grove{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--horizon) center}
+#daylight,#grove{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--horizon) center}
+#daylight{visibility:hidden}
+:is([data-scene="morning"],[data-scene="day"]) #daylight{visibility:visible}
+:is([data-scene="morning"],[data-scene="day"]) .hills{background-image:none}
 #breeze{position:absolute;inset:0;width:100%;height:100%}
 .hills{
   position:absolute;inset:-2%;
