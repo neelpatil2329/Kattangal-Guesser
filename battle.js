@@ -520,11 +520,16 @@ function render(data) {
     el('title').textContent=titles[phase]||'Final scores'
     el('hint').textContent=hints[phase]||'Choose a round below to review the pins.'
     el('swap').hidden=!data.photo||phase!=='guess'
+    if(data.nextPhoto){
+      const next=new Image()
+      next.src='/api/photos?photo='+data.nextPhoto
+    }
     showPhoto(!!data.photo && phase==='study')
     if(data.photo){
       const url='/api/photos?photo='+data.photo
       if(el('scene').getAttribute('src')!==url){
         el('scene').onload=()=>{el('clue').scrollLeft=(el('clue').scrollWidth-el('clue').clientWidth)/2}
+        el('scene').fetchPriority='high'
         el('scene').src=url
       }
       if(phase==='study'){
@@ -564,7 +569,7 @@ function clock() {
     state.phase==='final'?'Final':'R'+(state.index+1)+'/5 · '+left+'s'
   if(el('clock').textContent!==caption) el('clock').textContent=caption
   if(state.phase==='lobby'||state.phase==='final') return
-  const length=state.phase==='guess'?state.seconds:state.phase==='study'?10:8
+  const length=state.phase==='guess'?state.seconds:state.phase==='study'?(state.photo?15:10):8
   el('timer').value=Math.max(0,(deadline-Date.now())/(length*1000))
   el('timer').classList.toggle('urgent',left<=5)
   el('clock').classList.toggle('urgent',state.phase==='guess' && left<=5)

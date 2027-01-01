@@ -2,7 +2,7 @@ const {gunzipSync}=require('node:zlib')
 const {chooseFive,distanceMetres}=require('./game')
 async function read(path){
   const {get}=await import('@vercel/blob')
-  const file=await get('locations-v1/'+path,{access:'private',useCache:false})
+  const file=await get('locations-v1/'+path,{access:'private',useCache:path.endsWith('.jpg')})
   return file && Buffer.from(await new Response(file.stream).arrayBuffer())
 }
 async function published(){

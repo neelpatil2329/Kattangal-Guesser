@@ -21,14 +21,15 @@ function profile(input={},others=[]) {
 function create(key,now,input) {
   return {expires:now+1200000,players:[key],profiles:[profile(input)],seconds:30,start:null,guesses:[],targets:[]}
 }
-// Each round is 10 seconds of study, a configurable guess window and 8 of review.
+// Each round is 15 seconds of photo study (10 for maps), a configurable guess window and 8 of review.
 function stage(room,now) {
   if(now>=room.expires) throw Error('Room expired')
   if(room.start===null) return {phase:'lobby',index:0,end:room.expires}
+  const studyMs=room.photos?.length?15000:10000
   let start=room.start
   for(let index=0;index<room.targets.length;index++) {
-    const reveal=room.reveals?.[index] ?? start+10000+(room.seconds??30)*1000
-    if(now<start+10000) return {phase:'study',index,end:start+10000}
+    const reveal=room.reveals?.[index] ?? start+studyMs+(room.seconds??30)*1000
+    if(now<start+studyMs) return {phase:'study',index,end:start+studyMs}
     if(now<reveal) return {phase:'guess',index,end:reveal}
     if(now<reveal+8000) return {phase:'review',index,end:reveal+8000}
     start=reveal+8000
@@ -146,6 +147,7 @@ function view(room,key,now) {
     return {id,...room.profiles[id],presence:presence(room,id,now),locked,rounds,total:rounds.reduce((n,r)=>n+r.score,0)}
   })
   return {phase,index,end,me,players,match:room.start,seconds:room.seconds,difficulty:room.difficulty||'Mixed',now,photo:phase==='study'||phase==='guess'?room.photos?.[index]:undefined,
+    nextPhoto:phase==='review'?room.photos?.[index+1]:undefined,
     target:(phase==='study'&&!room.photos?.length)||reveal ? room.targets[index] : undefined,
     targets:phase==='final' ? room.targets : undefined}
 }

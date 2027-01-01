@@ -183,6 +183,8 @@ async function libraryGame(play=false){
     }
     if(!window.L) throw Error()
     status.textContent='Five different locations · '+level.value+' difficulty'
+    const first=new Image()
+    first.src="/api/photos?photo="+ids[0]
     button.hidden=false
     button.onclick=()=>{
       photos=ids.map(version=>({version}))
@@ -235,12 +237,20 @@ byId('set').onchange=e=>{
   mode='setup'
   loadPhoto(photos[0])
 }
+const nextScene=new Image()
+nextScene.fetchPriority='low'
+function preloadNext(index){
+  const version=chosen[index]?.version
+  if(version) nextScene.src='/api/photos?photo='+version
+}
 function loadPhoto(photo){
   loaded=false
   if(currentURL) URL.revokeObjectURL(currentURL)
   currentURL=photo.version?null:URL.createObjectURL(photo.file)
+  image.fetchPriority='high'
   image.alt='Location photograph'
   image.src=photo.version?'/api/photos?photo='+photo.version:currentURL
+  if(photo.version && !isDaily) preloadNext(rounds.length+1)
   byId('status').textContent='Loading photo…'
   if(byId('mapBox').hidden) toggle.click()
   overlays.clearLayers()
@@ -261,7 +271,7 @@ function loadPhoto(photo){
 }
 function total(){return rounds.reduce((sum,r)=>sum+r.score,0)}
 function startGame(){
-  chosen=chooseFive(photos)
+  chosen=photos[0]?.version?photos.slice():chooseFive(photos)
   rounds=[]
   mode='guess'
   loadPhoto(chosen[0])
@@ -338,6 +348,7 @@ confirmPin.onclick=async()=>{
   const distance=verified?.distance??distanceMetres(target,guess)
   const score=verified?.score??points(distance)
   rounds.push({distance,score})
+  if(isDaily) preloadNext(rounds.length)
   const line=L.polyline([guess,target],{color:'#173931',dashArray:'6 7'}).addTo(overlays)
   L.circleMarker(target,{color:'#fff',fillColor:'#ed5221',fillOpacity:1,radius:8}).addTo(overlays)
   map.fitBounds(line.getBounds(),{padding:[32,32],maxZoom:18,animate:false})
