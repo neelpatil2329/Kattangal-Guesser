@@ -245,7 +245,7 @@ function preloadNext(index){
   if(version) nextScene.src='/api/photos?photo='+version
 }
 function loadPhoto(photo){
-  byId('heading').classList.remove('earned')
+  heading.classList.remove('earned','roundPanel')
   loaded=false
   if(currentURL) URL.revokeObjectURL(currentURL)
   currentURL=photo.version?null:URL.createObjectURL(photo.file)
@@ -263,7 +263,9 @@ function loadPhoto(photo){
     positionText.textContent=photo.file.name+' · Tap the camera position.'
     confirmPin.textContent='Save location'
   } else {
-    heading.textContent=(isDaily?'Daily · ':'Round ')+(rounds.length+1)+' / 5 · '+total().toLocaleString()+' pts'
+    heading.classList.add('roundPanel')
+    heading.innerHTML='<span><small>'+(isDaily?'Daily round':'Round')+'</small>'+(rounds.length+1)+' / 5</span>'+
+      '<span><small>Total points</small>'+total().toLocaleString()+'</span>'
     positionText.textContent='Tap the map to place or move your pin.'
     confirmPin.textContent='Confirm guess'
     if(photo.version) map.setView([11.32,75.937],15,{animate:false})
@@ -388,6 +390,7 @@ confirmPin.onclick=async()=>{
   const line=L.polyline([guess,target],{color:'#173931',dashArray:'6 7'}).addTo(overlays)
   L.circleMarker(target,{color:'#fff',fillColor:'#ed5221',fillOpacity:1,radius:8}).addTo(overlays)
   map.fitBounds(line.getBounds(),{padding:[32,32],maxZoom:18,animate:false})
+  heading.classList.remove('roundPanel')
   heading.classList.add('earned')
   heading.textContent='+'+score.toLocaleString()
   const unit=document.createElement('small')

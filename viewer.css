@@ -107,3 +107,30 @@ dialog form{display:inline}
   #heading.earned{font-size:32px}
   .earned + #status{font-size:13px}
 }
+
+/* Keep round progress legible over every photo. */
+#heading.roundPanel{
+  display:inline-flex;align-items:center;padding:10px 0;border-radius:15px;
+  background:#082633;border:1px solid #79e2cf88;box-shadow:0 4px 12px #00101866;
+  font:800 clamp(21px,3vw,28px)/1.1 Outfit,sans-serif;
+  font-variant-numeric:tabular-nums;text-shadow:none
+}
+.roundPanel span{padding:0 clamp(14px,2vw,22px);color:white}
+.roundPanel span+span{border-left:1px solid #ffffff45;color:#87ffda}
+.roundPanel small{
+  display:block;margin-bottom:4px;font:700 11px Space,sans-serif;
+  text-transform:uppercase;letter-spacing:.1em;color:#b6d2dc
+}
+#intro:has(.roundPanel){top:calc(var(--pad) + 54px)}
+.roundPanel + #status{
+  width:fit-content;max-width:100%;background:#041c28db;
+  border-radius:8px;padding:5px 9px;font-size:14px;text-shadow:none
+}
+@media(max-height:480px){
+  #intro:has(.roundPanel){display:block;top:54px}
+  #heading.roundPanel{padding:6px 0;font-size:18px}
+  .roundPanel + #status{display:none}
+}
+@media(max-width:760px){
+  body:has(#toggle[aria-expanded=true]) .roundPanel + #status{display:none}
+}
