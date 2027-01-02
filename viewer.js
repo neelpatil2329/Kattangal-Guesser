@@ -323,7 +323,11 @@ confirmPin.onclick=async()=>{
       const body=isDaily?{action:'guess',date:dailyDate,index:rounds.length,lat,lng}:{version:photo.version,lat,lng}
       const response=await fetch(isDaily?'/api/daily':'/api/photos',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify(body)})
-      if(!response.ok) throw Error()
+      if(!response.ok){
+        const detail=await response.json().catch(()=>null)
+        const reason=detail?.error || (response.status===403?'Open the game directly in your browser and sign in again.':'Server returned '+response.status+'.')
+        throw Object.assign(new Error(reason),{status:response.status})
+      }
       const answer=await response.json()
       if(isDaily){
         verified=answer.player.rounds[rounds.length]
@@ -335,10 +339,30 @@ confirmPin.onclick=async()=>{
       }
       target=answer.target
       photo.title=answer.title
-    }catch{
+    }catch(error){
       if(isDaily){
-        alert('Could not confirm the pin. Check your saved progress on the daily page.')
-        return location.replace('daily.html')
+        const reason=error.status?error.message:'The response was interrupted.'
+        positionText.textContent='Checking saved progress…'
+        // A lost response can happen after the server commits the round.
+        try{
+          const check=await fetch('/api/daily',{cache:'no-store'})
+          if(check.ok){
+            const saved=await check.json()
+            if(!saved.player || saved.date!==dailyDate || !saved.available){
+              alert(!saved.player?'Sign in again to resume your daily challenge.':'The daily challenge changed. Open today’s challenge again.')
+              return location.replace('daily.html')
+            }
+            if(saved.player.rounds.length!==rounds.length || saved.image!==photo.version){
+              if(saved.player.rounds.length===5) return location.replace('daily.html')
+              return location.reload()
+            }
+          }
+        }catch{ /* Keep the original pin if the progress check is offline too. */ }
+        mode='guess'
+        positionText.textContent=reason
+        confirmPin.textContent='Retry pin'
+        alert(reason+' Your pin is still on the map.')
+        return
       }
       mode='guess'
       positionText.textContent='Cannot check this photo. Retry or reload if the library changed.'
