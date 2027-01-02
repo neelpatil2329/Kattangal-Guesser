@@ -40,19 +40,19 @@ test('both players share five clues, answers only on review, early finish and re
   for(const [index,photo] of photos.entries()){
     for(const key of room.players){
       const study=rooms.view(room,key,t)
-      assert.equal(study.end,t+15000)
-      assert.equal(rooms.view(room,key,t+14999).phase,'study')
-      assert.equal(rooms.view(room,key,t+15000).phase,'guess')
+      assert.equal(study.end,t+10000)
+      assert.equal(rooms.view(room,key,t+9999).phase,'study')
+      assert.equal(rooms.view(room,key,t+10000).phase,'guess')
       assert.equal(study.photo,photo.image)
       assert.equal(study.target,undefined)
-      const guess=rooms.view(room,key,t+15001)
+      const guess=rooms.view(room,key,t+10001)
       assert.equal(guess.photo,photo.image)
       assert.equal(guess.target,undefined)
-      rooms.apply(room,key,{type:'guess',index,lat:photo.target[0],lng:photo.target[1]},t+15001)
+      rooms.apply(room,key,{type:'guess',index,lat:photo.target[0],lng:photo.target[1]},t+10001)
     }
-    assert.deepEqual(rooms.view(room,'a',t+15002).target,photo.target)
-    assert.equal(rooms.view(room,'a',t+15002).nextPhoto,photos[index+1]?.image)
-    t+=23001
+    assert.deepEqual(rooms.view(room,'a',t+10002).target,photo.target)
+    assert.equal(rooms.view(room,'a',t+10002).nextPhoto,photos[index+1]?.image)
+    t+=18001
   }
   assert.equal(rooms.view(room,'a',t).phase,'final')
   assert.equal(rooms.view(room,'a',t).players[0].total,25000)

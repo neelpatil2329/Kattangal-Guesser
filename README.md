@@ -28,7 +28,7 @@ The live collection has **23 Easy, 18 Medium and 3 Hard** locations. Each diffic
 
 ### Playing with friends
 
-Create a room, share the invitation and wait for guests to mark themselves ready. The host chooses the difficulty and gives players 15, 30, 45 or 60 seconds to guess. Before guessing, you have 15 seconds to look at a photo or 10 seconds to remember the orange dot on a map. Confirm your pin before time runs out to earn points.
+Create a room, share the invitation and wait for guests to mark themselves ready. The host chooses the difficulty and gives players 15, 30, 45 or 60 seconds to guess. Before guessing, you have 10 seconds to look at a photo or remember the orange dot on a map. Confirm your pin before time runs out to earn points.
 
 The server starts the review early when everyone confirms. Refresh the same tab to reclaim a disconnected seat. All players must be connected for a rematch.
 

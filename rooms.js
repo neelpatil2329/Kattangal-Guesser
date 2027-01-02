@@ -21,11 +21,11 @@ function profile(input={},others=[]) {
 function create(key,now,input) {
   return {expires:now+1200000,players:[key],profiles:[profile(input)],seconds:30,start:null,guesses:[],targets:[]}
 }
-// Each round is 15 seconds of photo study (10 for maps), a configurable guess window and 8 of review.
+// Each round is 10 seconds of study, a configurable guess window and 8 of review.
 function stage(room,now) {
   if(now>=room.expires) throw Error('Room expired')
   if(room.start===null) return {phase:'lobby',index:0,end:room.expires}
-  const studyMs=room.photos?.length?15000:10000
+  const studyMs=10000
   let start=room.start
   for(let index=0;index<room.targets.length;index++) {
     const reveal=room.reveals?.[index] ?? start+studyMs+(room.seconds??30)*1000
