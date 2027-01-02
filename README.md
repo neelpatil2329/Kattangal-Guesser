@@ -93,6 +93,13 @@ For a separate deployment, connect a private Blob store and make `BLOB_READ_WRIT
 
 Profiles use salted scrypt password hashes and seven-day HttpOnly session cookies. Daily and multiplayer scores are calculated on the server. Map practice accepts browser-submitted scores, so its leaderboard is intended for casual play. Players choose their pins manually without granting device location access.
 
+## Development challenges
+
+- **Exploring a static photo.** The game uses draggable photographs. A 1× view keeps the original framing for the viewport. Players can zoom in and drag to inspect details. Multiplayer uses separate photo controls so a photo gesture cannot move the map underneath.
+- **Slow photo downloads.** A player on a slow connection could lose study time waiting for a photo. The game preloads the next photo when available and reuses recent image downloads. The first photo still depends on network speed.
+- **Saving daily guesses.** Some larger profiles returned a weak version tag when compressed. Conditional saves rejected it even when the player had made no other changes. Requesting uncompressed profile reads preserved the version check. A regression test in [accounts.test.js](accounts.test.js) covers the request header.
+- **Two players confirming together.** The room server batches simultaneous updates and checks storage versions before writing. The [rematch test](rematch.test.js) checks that every player’s pin survives all five rounds and that scores reset for the next game.
+
 ## Credits
 
 - Maps use [Leaflet](vendor/leaflet/LICENSE) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
