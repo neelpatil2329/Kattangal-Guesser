@@ -210,7 +210,7 @@ difficulty.onchange=()=>{
 el('duration').onchange=()=>send({type:'duration',seconds:Number(el('duration').value)})
 function expand(on) {
   document.body.classList.toggle('expanded',on)
-  el('expand').textContent=on?'Shrink map':'Expand map'
+  el('expand').textContent=(on?'Shrink ':'Expand ')+(el('clue').hidden?'map':'photo')
   el('expand').setAttribute('aria-expanded',String(on))
   map.invalidateSize()
 }
@@ -465,7 +465,85 @@ function review(index) {
   }
   Array.from(el('history').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
 }
+// Keep image gestures independent of Leaflet and the shared room state.
+function photoControls(){
+  const box=el('clue'),img=el('scene'),pointers=new Map()
+  let scale=1,x=0,y=0,w=0,h=0,frame=0
+  function draw(){
+    frame=0
+    if(!w||!h||!img.naturalWidth)return
+    const fit=Math.min(w/img.naturalWidth,h/img.naturalHeight)
+    // Clamp to the visible photo, accounting for centred letterboxing.
+    const limit=(pos,size,natural)=>{
+      const center=size*(1-scale)/2
+      const extra=Math.max(0,(natural*fit*scale-size)/2)
+      return Math.min(center+extra,Math.max(center-extra,pos))
+    }
+    x=limit(x,w,img.naturalWidth)
+    y=limit(y,h,img.naturalHeight)
+    img.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')'
+    const label=Number(scale.toFixed(1))+'×'
+    if(el('photoReset').textContent!==label) el('photoReset').textContent=label
+    el('photoOut').disabled=scale<=1
+    el('photoIn').disabled=scale>=5
+  }
+  function move(factor,cx=w/2,cy=h/2,dx=0,dy=0){
+    const next=Math.min(5,Math.max(1,scale*factor))
+    x=cx+(x+dx-cx)*next/scale
+    y=cy+(y+dy-cy)*next/scale
+    scale=next
+    if(!frame)frame=requestAnimationFrame(draw)
+  }
+  function reset(){
+    pointers.clear()
+    w=box.clientWidth
+    h=box.clientHeight
+    scale=1
+    x=y=0
+    cancelAnimationFrame(frame)
+    draw()
+  }
+  new ResizeObserver(()=>{
+    if(!box.hidden && (w!==box.clientWidth||h!==box.clientHeight)) reset()
+  }).observe(box)
+  el('photoIn').onclick=()=>move(1.5)
+  el('photoOut').onclick=()=>move(1/1.5)
+  el('photoReset').onclick=reset
+  box.onkeydown=e=>{
+    if(e.key==='0')reset()
+    else if(e.key==='+'||e.key==='=')move(1.5)
+    else if(e.key==='-')move(1/1.5)
+    else return
+    e.preventDefault()
+  }
+  box.addEventListener('wheel',e=>{
+    e.preventDefault()
+    move(Math.exp(-e.deltaY*(e.deltaMode ? .06 : .002)),e.offsetX,e.offsetY)
+  },{passive:false})
+  function gesture(){
+    const [a,b=a]=pointers.values()
+    return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(b.x-a.x,b.y-a.y)}
+  }
+  box.onpointerdown=e=>{
+    if(e.button!==0||pointers.size>=2)return
+    box.setPointerCapture(e.pointerId)
+    pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY})
+  }
+  box.onpointermove=e=>{
+    if(!pointers.has(e.pointerId))return
+    const a=gesture()
+    pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY})
+    const b=gesture()
+    move(a.d&&b.d?b.d/a.d:1,b.x,b.y,b.x-a.x,b.y-a.y)
+  }
+  box.onpointerup=box.onpointercancel=box.onlostpointercapture=e=>pointers.delete(e.pointerId)
+  return reset
+}
+const resetPhoto=photoControls()
 function showPhoto(open){
+  el('photoTools').hidden=!open
+  el('map').inert=open
+  el('expand').textContent=(document.body.classList.contains('expanded')?'Shrink ':'Expand ')+(open?'photo':'map')
   el('clue').hidden=!open
   el('swap').textContent=open?'View map':'View photo'
 }
@@ -534,15 +612,16 @@ function render(data) {
         scene.onload=()=>{
           clue.classList.remove('kg-loading')
           scene.style.visibility='visible'
-          clue.scrollLeft=(clue.scrollWidth-clue.clientWidth)/2
+          resetPhoto()
           window.gameMotion?.photo(scene)
         }
         el('scene').fetchPriority='high'
         el('scene').src=url
       }
       if(phase==='study'){
+        resetPhoto()
         el('title').textContent='Study the photo'
-        el('hint').textContent='Scroll across the scene. The map opens when the countdown ends.'
+        el('hint').textContent='Pinch, scroll or use + and − to zoom. Drag to look around.'
       }
     }
     if(phase==='study'&&!data.photo) {

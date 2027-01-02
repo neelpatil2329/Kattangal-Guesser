@@ -54,7 +54,12 @@
 </section>
 <div class="board">
 <div id="map"></div>
-<div hidden id="clue" tabindex="0"><img id="scene" alt="Location clue"></div>
+<div hidden id="clue" tabindex="0" aria-label="Photo clue. Drag to pan, plus or minus to zoom, zero to reset."><img id="scene" draggable="false" alt="Location clue"></div>
+<div hidden id="photoTools" role="group" aria-label="Photo zoom">
+<button id="photoOut" aria-label="Zoom out">−</button>
+<button id="photoReset" aria-label="Reset photo zoom" title="Reset zoom">1×</button>
+<button id="photoIn" aria-label="Zoom in">+</button>
+</div>
 <button hidden id="swap">View photo</button><div id="bursts" role="status" aria-live="polite" aria-atomic="false"></div>
 <button id="expand" aria-expanded="false">Expand map</button>
 </div>
