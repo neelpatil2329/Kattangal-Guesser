@@ -7,13 +7,13 @@ const game = require('../rooms')
 const server = http.createServer((req,res)=>{res.writeHead(426);res.end('WebSocket required')})
 const sockets = new WebSocketServer({server,maxPayload:1024})
 const rooms = new Map()
-const local = !process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN
+const local = !process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN && !require('../storage').enabled()
 const {gzipSync,gunzipSync}=require('node:zlib')
 // Binary storage keeps large room snapshots independent of HTTP text compression.
 const path = code=>'rooms-v2/'+code+'.bin'
 async function read(code,verifyVersion=false) {
   if(local) return structuredClone(rooms.get(code))
-  const {get,head} = await import('@vercel/blob')
+  const {get,head} = await require('../storage')()
   // Read the canonical version BEFORE the body on retries. Any intervening
   // write then invalidates ifMatch instead of letting a stale snapshot win.
   const version=verifyVersion ? (await head(path(code))).etag : null
@@ -30,7 +30,7 @@ async function write(code,room,etag) {
     rooms.set(code,{room:structuredClone(room),etag:(etag||0)+1})
     return true
   }
-  const {put,BlobPreconditionFailedError}=await import('@vercel/blob')
+  const {put,BlobPreconditionFailedError}=await require('../storage')()
   try {
     await put(path(code),gzipSync(JSON.stringify(room)),{access:'private',addRandomSuffix:false,
       allowOverwrite:!!etag,ifMatch:etag,contentType:'application/octet-stream'})
@@ -47,7 +47,7 @@ async function sweep() {
     for(const [id,saved] of rooms) if(saved.room.expires<Date.now()) rooms.delete(id)
     return
   }
-  const {list,del}=await import('@vercel/blob')
+  const {list,del}=await require('../storage')()
   const page=await list({prefix:'rooms-v',limit:100,cursor})
   cursor=page.hasMore?page.cursor:undefined
   const stale=page.blobs.filter(b=>/^rooms-v[12]\//.test(b.pathname) && Date.now()-new Date(b.uploadedAt).getTime()>3600000)
@@ -250,7 +250,7 @@ setInterval(()=>{
       if(!saved || saved.room.expires<=Date.now()) {
         for(const ws of sockets.clients) if(ws.code===code) ws.close(4001,'Room expired')
         if(local) rooms.delete(code)
-        else if(saved) await (await import('@vercel/blob')).del(path(code),{ifMatch:saved.etag})
+        else if(saved) await (await require('../storage')()).del(path(code),{ifMatch:saved.etag})
       } else await publish(code,saved.room)
     }).catch(()=>{})
   }

@@ -91,5 +91,5 @@ return async(req,res)=>{
   }catch{return error(503,'Storage unavailable. Reload to check your changes.')}
 }
 }
-module.exports=handler(identify,()=>import('@vercel/blob'))
+module.exports=handler(identify,require('../storage'))
 module.exports.handler=handler

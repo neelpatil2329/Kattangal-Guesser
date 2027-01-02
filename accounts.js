@@ -13,18 +13,18 @@ const fail=(status,message)=>{throw new AccountError(status,message)}
 const path=id=>'accounts-v1/'+id+'.json'
 const storage={
   async read(id){
-    const {get}=await import('@vercel/blob')
+    const {get}=await require('./storage')()
     // Compressed JSON can carry a weak ETag that Blob rejects for conditional saves.
     const result=await get(path(id),{access:'private',useCache:false,headers:{'Accept-Encoding':'identity'}})
     if(!result) return null
     return {data:await new Response(result.stream).json(),etag:result.blob.etag}
   },
   async remove(id,etag){
-    const {del}=await import('@vercel/blob')
+    const {del}=await require('./storage')()
     await del(path(id),{ifMatch:etag})
   },
   async save(id,data,etag){
-    const {put,BlobPreconditionFailedError}=await import('@vercel/blob')
+    const {put,BlobPreconditionFailedError}=await require('./storage')()
     try {
       await put(path(id),JSON.stringify(data),{access:'private',contentType:'application/json',
         addRandomSuffix:false,allowOverwrite:!!etag,ifMatch:etag})
@@ -139,6 +139,8 @@ function service(store=storage,sync=rankings.sync){
         fail(400,'Use 3–16 letters, numbers or underscores.')
       if(typeof password!=='string'||password.length<15||password.length>128)
         fail(400,'Use a passphrase of 15–128 characters.')
+      if(action==='register' && store===storage && require('./storage').enabled() && process.env.KG_ACCOUNTS_RESTORED!=='yes')
+        fail(503,'New profiles are paused while we restore existing accounts.')
       const id=hash(name.toLowerCase())
       const secret=random()
       const data=await edit(id,async old=>{

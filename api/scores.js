@@ -9,10 +9,10 @@ module.exports = async function scores(req,res) {
   const rounds = req.body?.rounds
   if (submit && (!Array.isArray(rounds) || rounds.length !== 5 ||
     rounds.some(n=>!Number.isInteger(n) || n<0 || n>5000))) return res.status(400).end()
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return res.status(503).json({error:'Storage unavailable'})
+  if (!process.env.BLOB_READ_WRITE_TOKEN && !require('../storage').enabled()) return res.status(503).json({error:'Storage unavailable'})
   const path = 'practice-v1/'+mode+'.json'
   try {
-    const {get,put,BlobPreconditionFailedError} = await import('@vercel/blob')
+    const {get,put,BlobPreconditionFailedError} = await require('../storage')()
     for(let attempt=0;attempt<3;attempt++) {
       const current = await get(path,{access:'private',useCache:false})
       const scores = current ? await new Response(current.stream).json() : []

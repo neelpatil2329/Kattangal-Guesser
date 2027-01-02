@@ -3,7 +3,7 @@ const library=require('./library')
 const {gzipSync,gunzipSync}=require('node:zlib')
 const day=time=>new Date(time+330*60000).toISOString().slice(0,10)
 async function load(date,store,catalog=library.published){
-  const {get,put}=store||await import('@vercel/blob')
+  const {get,put}=store||await require('./storage')()
   const path='daily-v1/'+date+'.bin'
   async function read(){
     const file=await get(path,{access:'private',useCache:false})

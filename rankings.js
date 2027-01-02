@@ -18,7 +18,7 @@ function record(stats,entry,time){
   stats.revision=(stats.revision||0)+1
 }
 async function read(){
-  const {get}=await import('@vercel/blob')
+  const {get}=await require('./storage')()
   const file=await get(path,{access:'private',useCache:false})
   if(!file) return {rows:{}}
   const bytes=Buffer.from(await new Response(file.stream).arrayBuffer())
@@ -36,7 +36,7 @@ function project(rows,user){
 }
 async function sync(user){
   if(!user?.stats.battle.everListed) return
-  const {put,BlobPreconditionFailedError}=await import('@vercel/blob')
+  const {put,BlobPreconditionFailedError}=await require('./storage')()
   for(let i=0;i<8;i++){
     const {rows,etag}=await read()
     if(!project(rows,user)) return
