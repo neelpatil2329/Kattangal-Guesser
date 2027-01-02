@@ -28,7 +28,7 @@ function reset(){
   scale=1
   x=(view.clientWidth-image.naturalWidth*base)/2
   y=(view.clientHeight-image.naturalHeight*base)/2
-  zoom(1.35)
+  draw()
 }
 function zoom(factor,cx=view.clientWidth/2,cy=view.clientHeight/2){
   const next=clamp(scale*factor,1,5)
