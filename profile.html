@@ -14,6 +14,15 @@
 <header><a href="index.html">‹ Kattangal<span>Guessr</span></a><a id="manage" href="admin.html" hidden>Manage locations</a><button id="logout" hidden>Sign out</button></header>
 <main>
 <p role="status" id="status">Loading profile…</p>
+<section id="offline" hidden aria-labelledby="offlineTitle">
+<small>GUEST MODE</small>
+<h1 id="offlineTitle">Play on this device</h1>
+<p>Online profiles are unavailable. You can still play map practice or build a photo game with your own pictures. These games won’t sync to your account.</p>
+<nav><a class="go" href="play.html">Map practice</a><a href="viewer.html?play">Local photo game</a></nav>
+<h2>Practice bests on this browser</h2>
+<div id="deviceBests"></div>
+<button id="retryProfile" type="button">Check profile again</button>
+</section>
 <form id="auth" hidden>
 <small>PLAYER PROFILE</small>
 <h1 id="heading">Sign in</h1>

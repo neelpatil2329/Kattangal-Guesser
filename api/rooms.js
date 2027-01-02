@@ -236,7 +236,7 @@ sockets.on('connection',(ws,req)=>{
     try {await handle(ws,msg)}
     catch(e) {
       const safe=/^(Room |Nickname taken|Invalid |Round closed|Game already|Only the host|Already |Waiting for|Unknown player|Try creating|Enter a six)/
-      send(ws,{error:safe.test(e.message)?e.message:'Request failed. Try again.'})
+      send(ws,{error:safe.test(e.message)?e.message:'Could not update the room. Try again later or play map practice.'})
     } finally {ws.busy=false}
   })
 })

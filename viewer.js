@@ -197,7 +197,7 @@ async function libraryGame(play=false){
       startGame()
     }
     if(play && byId('setup').open) button.click()
-  }catch{if(request===libraryRequest) status.textContent='Online game unavailable. Check your connection and try again.'}
+  }catch{if(request===libraryRequest) status.textContent='Online photos are unavailable. Choose your own photos below to play on this device.'}
 }
 byId('pack').onclick=()=>libraryGame()
 if(location.search==='?play') libraryGame()

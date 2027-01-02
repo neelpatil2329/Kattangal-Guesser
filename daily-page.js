@@ -41,7 +41,13 @@ async function refresh(body){
     }))
   }catch{
     el('empty').textContent=''
-    el('status').textContent='Unable to refresh. Reload to check your progress and visibility.'
+    if(!player && el('start').hidden){
+      el('progress').textContent='Daily challenge unavailable. Try map practice while online scores are offline.'
+      el('start').href='play.html'
+      el('start').textContent='Map practice'
+      el('start').hidden=false
+    }
+    el('status').textContent='Could not refresh online scores. Try again later.'
   }finally{el('visibility').disabled=false}
 }
 el('visibility').onclick=()=>refresh({action:'visibility',listed:!player.listed})

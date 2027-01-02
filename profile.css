@@ -1,4 +1,9 @@
 *{box-sizing:border-box}
+body{min-height:100svh}
+#offline{max-width:590px}
+#offline nav{flex-wrap:wrap}
+#offline nav a{min-width:135px}
+#retryProfile{margin-top:18px;width:100%}
 details{margin-top:26px;color:#ffbcaa}
 summary{cursor:pointer}
 #delete{margin-top:12px;color:#ffbcaa}

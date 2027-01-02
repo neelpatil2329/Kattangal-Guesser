@@ -87,6 +87,25 @@ function display(user){
   }))
   if(!user.history.length) ui('history').textContent='Finish a game to see it here.'
 }
+function guestView(){
+  const list=ui('deviceBests')
+  list.replaceChildren()
+  try{
+    for(const area of ['Kattangal','Campus','Mixed']){
+      for(const mode of ['free','30']){
+        const scores=JSON.parse(localStorage.getItem('kg-v1-'+area+'-'+mode)||'[]')
+        if(!Number.isFinite(scores?.[0]))continue
+        const row=node('div','')
+        row.className='record'
+        row.append(node('div',area+(mode==='30'?' · 30 s':' · Free')),node('b',scores[0].toLocaleString()+' pts'))
+        list.append(row)
+      }
+    }
+    if(!list.children.length) list.textContent='Finish a practice game to see a score here.'
+  }catch{list.textContent='Browser scores unavailable.'}
+  ui('offline').hidden=false
+}
+ui('retryProfile').onclick=()=>request()
 async function request(body){
   const status=ui('status')
   document.querySelectorAll('button').forEach(b=>b.disabled=true)
@@ -94,6 +113,12 @@ async function request(body){
   try{
     const r=await fetch('/api/account',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
     const data=await r.json()
+    if(r.status>=500){
+      guestView()
+      status.textContent=body?'Could not confirm that change. Check your profile before trying again.':'Cloud storage unavailable. Your account could not be loaded.'
+      return
+    }
+    ui('offline').hidden=true
     if(!r.ok){
       if(r.status===401) display(null)
       status.textContent=data.error
@@ -105,7 +130,8 @@ async function request(body){
     display(data.user)
     status.textContent=body?.action==='avatar'?'Avatar saved.':''
   }catch{
-    status.textContent='Profiles require the hosted game. Check your connection and reload.'
+    guestView()
+    status.textContent='Could not reach your profile. Check your connection or try again later.'
   }finally{
     document.querySelectorAll('button').forEach(b=>b.disabled=false)
   }
