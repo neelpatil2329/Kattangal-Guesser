@@ -264,6 +264,7 @@ function loadPhoto(photo){
     confirmPin.textContent='Save location'
   } else {
     heading.classList.add('roundPanel')
+    heading.style.setProperty('--progress', (rounds.length+1)*20+'%')
     heading.innerHTML='<span><small>'+(isDaily?'Daily round':'Round')+'</small>'+(rounds.length+1)+' / 5</span>'+
       '<span><small>Total points</small>'+total().toLocaleString()+'</span>'
     positionText.textContent='Tap the map to place or move your pin.'

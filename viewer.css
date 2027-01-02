@@ -110,25 +110,35 @@ dialog form{display:inline}
 
 /* Keep round progress legible over every photo. */
 #heading.roundPanel{
-  display:inline-flex;align-items:center;padding:10px 0;border-radius:15px;
-  background:#082633;border:1px solid #79e2cf88;box-shadow:0 4px 12px #00101866;
-  font:800 clamp(21px,3vw,28px)/1.1 Outfit,sans-serif;
+  display:inline-flex;align-items:stretch;overflow:hidden;
+  border:1px solid var(--edge);border-radius:16px;
+  background:linear-gradient(120deg,var(--raised),var(--panel));
+  box-shadow:0 4px 0 var(--ink),0 9px 22px #0004;
+  font:750 clamp(21px,3vw,28px)/1.1 Outfit,sans-serif;
   font-variant-numeric:tabular-nums;text-shadow:none
 }
-.roundPanel span{padding:0 clamp(14px,2vw,22px);color:white}
-.roundPanel span+span{border-left:1px solid #ffffff45;color:#87ffda}
+.roundPanel span{padding:11px clamp(15px,2vw,22px);color:var(--paper)}
+.roundPanel span+span{background:var(--accent);color:var(--ink)}
 .roundPanel small{
   display:block;margin-bottom:4px;font:700 11px Space,sans-serif;
-  text-transform:uppercase;letter-spacing:.1em;color:#b6d2dc
+  text-transform:uppercase;letter-spacing:.1em
 }
+.roundPanel span:first-child small{color:var(--muted)}
+.roundPanel span:first-child::after{
+  content:"";display:block;height:4px;width:80px;margin-top:6px;
+  background:linear-gradient(to right,var(--accent) var(--progress),var(--edge) var(--progress));
+  mask:repeating-linear-gradient(to right,transparent 0 1px,black 1px 15px,transparent 15px 16px)
+}
+.roundPanel span+span{display:flex;flex-direction:column;justify-content:center}
 #intro:has(.roundPanel){top:calc(var(--pad) + 54px)}
 .roundPanel + #status{
-  width:fit-content;max-width:100%;background:#041c28db;
-  border-radius:8px;padding:5px 9px;font-size:14px;text-shadow:none
+  width:fit-content;max-width:100%;margin-top:10px;background:var(--ink);color:var(--paper);
+  border-radius:10px;padding:6px 11px;font-size:14px;text-shadow:none
 }
 @media(max-height:480px){
   #intro:has(.roundPanel){display:block;top:54px}
-  #heading.roundPanel{padding:6px 0;font-size:18px}
+  #heading.roundPanel{font-size:18px}
+  .roundPanel span{padding:6px 12px}
   .roundPanel + #status{display:none}
 }
 @media(max-width:760px){
