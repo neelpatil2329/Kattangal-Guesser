@@ -30,6 +30,7 @@ async function refresh(body){
     document.querySelector('table').hidden=!players.length
     document.querySelector('tbody').replaceChildren(...players.map(row=>{
       const tr=document.createElement('tr')
+      tr.dataset.rank=row.rank
       if(row.name===player?.name) tr.className='mine'
       for(const value of ['#'+row.rank,row.name,row.score.toLocaleString()]){
         const td=document.createElement('td')

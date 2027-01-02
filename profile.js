@@ -5,7 +5,7 @@ function node(tag,text){
   item.textContent=text
   return item
 }
-function showBadges(stats){
+function showBadges(stats,name){
   const {perfect,close,current,best}=stats.awards
   const {wins}=stats.battle
   const badges=[
@@ -16,6 +16,20 @@ function showBadges(stats){
     ['🔥','On a roll','Complete three daily challenges in a row',best,3],
     ['🗓️','Full week','Complete seven daily challenges in a row',best,7]
   ]
+  const unlocked=badges.filter(([, , ,value,goal])=>value>=goal).map(b=>b[1])
+  try{
+    const key='kg-earned-'+name
+    const seen=JSON.parse(localStorage.getItem(key)||'[]')
+    const fresh=unlocked.filter(title=>!seen.includes(title))
+    localStorage.setItem(key,JSON.stringify(unlocked))
+    if(fresh.length){
+      const toast=node('div','★ Unlocked · '+fresh.join(' · '))
+      toast.className='kg-toast'
+      toast.setAttribute('role','status')
+      document.body.append(toast)
+      setTimeout(()=>toast.remove(),3400)
+    }
+  }catch{ /* Badge cards still work when browser storage is disabled. */ }
   ui('streak').textContent=current+'-day streak · Best '+best
   ui('earned').textContent=badges.filter(([, , ,value,goal])=>value>=goal).length+' / '+badges.length
   ui('badges').replaceChildren(...badges.map(([symbol,title,description,value,goal])=>{
@@ -45,7 +59,7 @@ function display(user){
   ui('ranking').textContent=listed?'Leave leaderboard':'Join leaderboard'
   ui('ranking').onclick=()=>request({action:'ranking',listed:!listed})
   ui('username').textContent=user.name
-  showBadges(user.stats)
+  showBadges(user.stats,user.name)
   const names=['Tiger','Peacock','Elephant','Frog','Fox','Panda']
   ui('faces').replaceChildren(...['🐯','🦚','🐘','🐸','🦊','🐼'].map((face,avatar)=>{
     const b=node('button',face)

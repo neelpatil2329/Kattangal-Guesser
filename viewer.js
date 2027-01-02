@@ -81,6 +81,8 @@ byId('minus').onclick=()=>zoom(.8)
 byId('reset').onclick=reset
 window.addEventListener('resize',reset)
 image.onload=()=>{
+  view.classList.remove('kg-loading')
+  if(mode!=='preview') window.gameMotion?.photo(image)
   reset()
   if(mode!=='preview'){
     loaded=true
@@ -92,6 +94,7 @@ image.onload=()=>{
   byId('status').textContent=currentURL?'Local photo · Only visible on this device.':'Sample illustration · Drag to explore. Pinch or scroll to zoom.'
 }
 image.onerror=()=>{
+  view.classList.remove('kg-loading')
   if(mode!=='preview'){
     if(location.search==='?daily') return location.replace('daily.html')
     if(chosen[rounds.length]?.version){
@@ -110,7 +113,7 @@ image.onerror=()=>{
     alert('Could not open that photo. Try a JPEG, PNG or WebP.')
   } else byId('status').textContent='Illustration unavailable. Open a photo to try the viewer.'
 }
-image.src='hills.webp'
+if(location.search!=='?daily') image.src='hills.webp'
 byId('choose').onclick=()=>byId('file').click()
 byId('file').onchange=e=>{
   const file=e.target.files[0]
@@ -250,6 +253,8 @@ function loadPhoto(photo){
   if(currentURL) URL.revokeObjectURL(currentURL)
   currentURL=photo.version?null:URL.createObjectURL(photo.file)
   image.fetchPriority='high'
+  image.style.visibility='hidden'
+  view.classList.add('kg-loading')
   image.alt='Location photograph'
   image.src=photo.version?'/api/photos?photo='+photo.version:currentURL
   if(photo.version && !isDaily) preloadNext(rounds.length+1)
@@ -298,6 +303,7 @@ function summarize(){
     return row
   }))
   byId('results').showModal()
+  window.gameMotion?.count(byId('score'),total())
 }
 byId('again').onclick=()=>{byId('results').close();if(photos[0].version) libraryGame(true);else startGame()}
 confirmPin.onclick=async()=>{
@@ -397,6 +403,8 @@ confirmPin.onclick=async()=>{
   const unit=document.createElement('small')
   unit.textContent=' pts'
   heading.append(unit)
+  window.gameMotion?.count(heading,score,'+')
+  if(score===5000) window.gameMotion?.celebrate()
   window.gameMotion?.reveal(heading)
   byId('status').textContent=(photo.title?photo.title+' · ':'')+'Blue is your pin. Orange is the camera position.'
   positionText.textContent=Math.round(distance)+' m away · '+total().toLocaleString()+' pts total'

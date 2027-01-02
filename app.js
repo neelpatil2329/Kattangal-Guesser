@@ -138,6 +138,8 @@ function practice() {
     drawRound(record)
     show('result','+' + format(score) + ' pts',guess ? 'Blue is your guess. Orange is the target.' : 'Time ran out before you placed a pin.',
       guess ? Math.round(distance) + ' m away' : 'No guess',results.length === 5 ? 'See results' : 'Next round')
+    window.gameMotion?.count(ui('title'),score,'+',' pts')
+    if(score===5000) window.gameMotion?.celebrate()
     window.gameMotion?.reveal(ui('total'))
     if (results.length === 5) {
       ui('area').value = area

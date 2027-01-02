@@ -17,6 +17,7 @@ function render(){
   el('status').textContent=rows.length?'':'No ranked players yet. Join from your profile and finish a multiplayer match.'
   table.tBodies[0].replaceChildren(...rows.map(row=>{
     const tr=document.createElement('tr')
+    tr.dataset.rank=row.rank
     if(row===mine) tr.className='mine'
     for(const text of ['#'+row.rank,row.name,row.best.toLocaleString(),row.wins+'/'+row.games,row.rate+'%']){
       const td=document.createElement('td')

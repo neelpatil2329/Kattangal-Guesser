@@ -470,7 +470,7 @@ function showPhoto(open){
   el('swap').textContent=open?'View map':'View photo'
 }
 el('swap').onclick=()=>showPhoto(el('clue').hidden)
-el('scene').onerror=()=>{el('hint').textContent='Photo unavailable. The library may have changed.'}
+el('scene').onerror=()=>{el('clue').classList.remove('kg-loading');el('scene').style.visibility='visible';el('hint').textContent='Photo unavailable. The library may have changed.'}
 function render(data) {
   const changed=state?.phase!==data.phase || state?.index!==data.index || state?.match!==data.match
   if(changed) stopReveal()
@@ -528,7 +528,15 @@ function render(data) {
     if(data.photo){
       const url='/api/photos?photo='+data.photo
       if(el('scene').getAttribute('src')!==url){
-        el('scene').onload=()=>{el('clue').scrollLeft=(el('clue').scrollWidth-el('clue').clientWidth)/2}
+        const scene=el('scene'),clue=el('clue')
+        clue.classList.add('kg-loading')
+        scene.style.visibility='hidden'
+        scene.onload=()=>{
+          clue.classList.remove('kg-loading')
+          scene.style.visibility='visible'
+          clue.scrollLeft=(clue.scrollWidth-clue.clientWidth)/2
+          window.gameMotion?.photo(scene)
+        }
         el('scene').fetchPriority='high'
         el('scene').src=url
       }
@@ -556,6 +564,7 @@ function render(data) {
     }
     if(phase==='review'||phase==='final'){
       review(index)
+      if(phase==='review' && players[me].rounds[index]?.score===5000) window.gameMotion?.celebrate()
       window.gameMotion?.reveal(el('title'))
     }
   }

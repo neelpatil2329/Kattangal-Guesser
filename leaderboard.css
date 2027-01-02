@@ -19,3 +19,13 @@ th:first-child{width:12%}
 th:nth-child(2){width:30%}
 th:nth-child(4){width:16%}
 }
+
+/* Shared ranks get the same medal colour. */
+tr[data-rank="1"]{--medal:#ffda75}
+tr[data-rank="2"]{--medal:#d4e4f2}
+tr[data-rank="3"]{--medal:#f4b281}
+tbody tr:is([data-rank="1"],[data-rank="2"],[data-rank="3"]) td:first-child{
+  color:var(--medal);box-shadow:inset 3px 0 var(--medal);
+  background:color-mix(in srgb,var(--medal) 9%,transparent)
+}
+tbody td:nth-child(3){font-family:Outfit,sans-serif;font-weight:750}
