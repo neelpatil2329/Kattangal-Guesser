@@ -4,7 +4,7 @@
 
 [**Play the photo game**](https://kattangal-guesser.vercel.app/viewer.html?play) · [Daily challenge](https://kattangal-guesser.vercel.app/daily.html) · [Play with friends](https://kattangal-guesser.vercel.app/battle.html) · [Leaderboard](https://kattangal-guesser.vercel.app/leaderboard.html)
 
-![Illustrated village from the KattangalGuessr home screen](village.webp)
+[![KattangalGuessr homepage in the daytime theme with all four game modes](homepage.png)](https://kattangal-guesser.vercel.app/)
 
 Built for the GDSC web development induction project using HTML, CSS, JavaScript and Node.js.
 
