@@ -14,7 +14,8 @@ const path=id=>'accounts-v1/'+id+'.json'
 const storage={
   async read(id){
     const {get}=await import('@vercel/blob')
-    const result=await get(path(id),{access:'private',useCache:false})
+    // Compressed JSON can carry a weak ETag that Blob rejects for conditional saves.
+    const result=await get(path(id),{access:'private',useCache:false,headers:{'Accept-Encoding':'identity'}})
     if(!result) return null
     return {data:await new Response(result.stream).json(),etag:result.blob.etag}
   },

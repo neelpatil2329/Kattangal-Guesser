@@ -45,3 +45,20 @@ test('private accounts, cross-device sign-in, statistics, logout and deletion',a
   await auth.request({action:'delete',confirm:credentials.name},second.cookie)
   assert.equal(await auth.identify(second.cookie),null)
 })
+
+test('profile reads request the original representation for conditional writes',async t=>{
+  const previous=process.env.BLOB_READ_WRITE_TOKEN
+  process.env.BLOB_READ_WRITE_TOKEN='vercel_blob_rw_teststore_test'
+  t.after(()=>{
+    if(previous===undefined) delete process.env.BLOB_READ_WRITE_TOKEN
+    else process.env.BLOB_READ_WRITE_TOKEN=previous
+  })
+  let encoding
+  t.mock.method(globalThis,'fetch',async (_,options)=>{
+    encoding=new Headers(options.headers).get('accept-encoding')
+    return new Response(null,{status:404})
+  })
+  const part='a'.repeat(64)
+  await require('./accounts').identify('__Host-kg='+part+'.'+part)
+  assert.equal(encoding,'identity')
+})
