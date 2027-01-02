@@ -35,7 +35,14 @@
 <button id="select">Choose photos</button>
 <form method="dialog"><button>Cancel</button></form>
 </dialog>
-<dialog id="results"><strong id="score"></strong><div id="breakdown"></div><button id="again">Play again</button> <a href="viewer.html">Exit</a></dialog>
+<dialog id="results" aria-labelledby="resultTitle">
+  <div class="finish"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 15v5m-5 1h10"/></svg><h2 id="resultTitle">Game complete</h2></div>
+  <div class="finalPoints"><strong id="score"></strong> / 25,000</div>
+  <progress id="scoreBar" max="25000" aria-label="Total points"></progress>
+  <div id="streak" hidden></div>
+  <table><thead><tr><th>Round</th><th>Distance</th><th>Points</th></tr></thead><tbody id="breakdown"></tbody></table>
+  <div class="actions"><button id="again">Play again</button><a href="viewer.html">Exit</a></div>
+</dialog>
 <section id="intro">
 <strong id="heading">Panorama preview</strong>
 <p id="status" role="status">Loading illustration…</p>

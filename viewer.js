@@ -203,7 +203,8 @@ if(isDaily){
   document.querySelector('header a').href='daily.html'
   document.querySelector('#results a').href='daily.html'
   byId('again').hidden=true
-  document.querySelector('#results a').textContent='Daily leaderboard ↗'
+  byId('resultTitle').textContent='Daily challenge complete'
+  document.querySelector('#results a').textContent='Daily leaderboard →'
   heading.textContent='Daily challenge'
   document.title='Daily challenge · KattangalGuessr'
   window.addEventListener('load',async()=>{
@@ -244,6 +245,7 @@ function preloadNext(index){
   if(version) nextScene.src='/api/photos?photo='+version
 }
 function loadPhoto(photo){
+  byId('heading').classList.remove('earned')
   loaded=false
   if(currentURL) URL.revokeObjectURL(currentURL)
   currentURL=photo.version?null:URL.createObjectURL(photo.file)
@@ -277,10 +279,19 @@ function startGame(){
   loadPhoto(chosen[0])
 }
 function summarize(){
-  byId('score').textContent=total().toLocaleString()+' / 25,000'
+  byId('score').textContent=total().toLocaleString()
+  byId('scoreBar').value=total()
+  const best=Math.max(...rounds.map(r=>r.score))
   byId('breakdown').replaceChildren(...rounds.map((r,i)=>{
-    const row=document.createElement('p')
-    row.textContent='Round '+(i+1)+' · '+Math.round(r.distance)+' m · '+r.score.toLocaleString()+' pts'
+    const row=document.createElement('tr')
+    row.insertCell().textContent='0'+(i+1)
+    row.insertCell().textContent=Math.round(r.distance).toLocaleString()+' m'
+    row.insertCell().textContent='+'+r.score.toLocaleString()
+    if(best>0 && r.score===best){
+      row.className='best'
+      row.cells[0].textContent+=' ★'
+      row.cells[0].setAttribute('aria-label','Round '+(i+1)+', best score')
+    }
     return row
   }))
   byId('results').showModal()
@@ -333,7 +344,8 @@ confirmPin.onclick=async()=>{
         verified=answer.player.rounds[rounds.length]
         if(rounds.length===4){
           const streak=answer.player.awards.current
-          document.querySelector('#results a').textContent=streak+'-day streak · Daily board ↗'
+          byId('streak').textContent=streak+'-day streak'
+          byId('streak').hidden=false
         }
         if(answer.image) chosen[rounds.length+1]={version:answer.image}
       }
@@ -376,7 +388,11 @@ confirmPin.onclick=async()=>{
   const line=L.polyline([guess,target],{color:'#173931',dashArray:'6 7'}).addTo(overlays)
   L.circleMarker(target,{color:'#fff',fillColor:'#ed5221',fillOpacity:1,radius:8}).addTo(overlays)
   map.fitBounds(line.getBounds(),{padding:[32,32],maxZoom:18,animate:false})
-  heading.textContent='+'+score.toLocaleString()+' pts'
+  heading.classList.add('earned')
+  heading.textContent='+'+score.toLocaleString()
+  const unit=document.createElement('small')
+  unit.textContent=' pts'
+  heading.append(unit)
   window.gameMotion?.reveal(heading)
   byId('status').textContent=(photo.title?photo.title+' · ':'')+'Blue is your pin. Orange is the camera position.'
   positionText.textContent=Math.round(distance)+' m away · '+total().toLocaleString()+' pts total'

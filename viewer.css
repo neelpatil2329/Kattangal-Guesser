@@ -50,3 +50,60 @@ dialog form{display:inline}
 @media(max-width:550px){header{flex-wrap:wrap;gap:8px}header a{width:100%}#intro{top:115px}#map{height:34dvh}}
 .photo-level{display:block;margin-top:16px;color:var(--muted);font-size:14px}
 #level{display:block;background:var(--ink);color:var(--paper);border:1px solid var(--edge);border-radius:10px;padding:10px;margin-top:6px;font:500 16px Space,sans-serif;width:100%}
+
+/* Round reward and final scorecard */
+#heading.earned{
+  display:inline-block;padding:6px 17px 10px;border-radius:16px;
+  background:#062634f5;border:1px solid #ffda7399;box-shadow:0 4px 0 #031720;
+  color:#ffdc76;font:850 clamp(36px,5vw,64px)/1 Outfit,sans-serif;
+  letter-spacing:-.035em;text-shadow:0 3px #935619
+}
+.earned small{font-size:.4em;text-transform:uppercase;letter-spacing:.06em}
+.earned + #status{font-weight:650;text-shadow:0 1px 4px black,0 1px 8px black;margin-top:12px}
+#results{
+  width:min(450px,94vw);max-width:none;padding:clamp(16px,4vw,28px);
+  background:radial-gradient(ellipse at 50% 0%,#195463,transparent 55%),#092631;
+  border:1px solid #70dfd2aa;border-radius:24px;box-shadow:0 8px 0 #03171f,0 24px 65px #0009;
+  text-align:center;font-variant-numeric:tabular-nums
+}
+#results::backdrop{background:#02121cbb;backdrop-filter:blur(5px)}
+.finish{display:flex;align-items:center;justify-content:center;gap:9px;color:#ffdb76}
+.finish h2{margin:0;font:750 clamp(12px,3vw,15px) Outfit,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.finalPoints{margin:6px 0;color:#c5dce3;font:600 clamp(17px,4vw,22px) Outfit,sans-serif}
+#score{font:850 clamp(42px,12vw,68px)/1.1 Outfit,sans-serif;color:#fff;letter-spacing:-.04em;text-shadow:0 4px #0a303f}
+#scoreBar{display:block;width:100%;height:8px;border:0;border-radius:12px;overflow:hidden;background:#041923;appearance:none}
+#scoreBar::-webkit-progress-bar{background:#041923}
+#scoreBar::-webkit-progress-value{background:linear-gradient(90deg,#23cba9,#99ffcd);border-radius:12px}
+#scoreBar::-moz-progress-bar{background:#65f0bc}
+#streak{margin-top:12px;color:#ffdc76;font:700 16px Outfit,sans-serif}
+#results table{width:100%;border-collapse:collapse;margin:14px 0 18px}
+#results th{font:700 11px Space,sans-serif;color:#b1cdd6;letter-spacing:.08em;text-transform:uppercase}
+#results :is(th,td){padding:clamp(5px,1vh,10px) 8px}
+#results td{border-top:1px solid #ffffff15;font-weight:600}
+#results tr>:first-child{text-align:left}
+#results tr>:last-child{text-align:right}
+#results td:last-child{font:800 21px Outfit,sans-serif;color:#86f6d5}
+#results .best{background:#ffcd5217}
+#results .best td{color:#ffdc76}
+.actions{display:flex;gap:10px}
+#results .actions a,#again,#confirm{
+  display:grid;place-items:center;min-height:48px;border-radius:14px;
+  font:750 18px Outfit,sans-serif;text-decoration:none
+}
+#results .actions a{color:white;border:1px solid #ffffff50}
+#results [hidden],#confirm[hidden]{display:none}
+#results .actions #again,#results #again[hidden]+a,#confirm:not(:disabled){
+  flex:1;color:#062830;background:linear-gradient(#93ffdc,#4ee8ba);
+  box-shadow:inset 0 2px #ffffff55,0 4px #15856f;border:0;margin-bottom:5px
+}
+#results .actions :is(a,button):hover,#confirm:enabled:hover{filter:brightness(1.1)}
+#results .actions :is(a,button):active,#confirm:enabled:active{transform:translateY(2px)}
+@media(max-height:620px){
+  #results{padding:14px}#score{font-size:40px}
+  #results table{margin:6px 0}#results :is(th,td){padding-block:3px}
+}
+@media(max-height:480px) and (min-width:620px){
+  #intro:has(.earned){display:block;top:60px;max-width:30vw}
+  #heading.earned{font-size:32px}
+  .earned + #status{font-size:13px}
+}
